@@ -1,0 +1,11 @@
+._*
+.DS_Store
+__pycache__/
+*.pyc
+source/osm-raw.xml
+source/osm-raw.json
+source/*-source.html
+*.log
+*.tar.gz
+*.zip
+.openai/
