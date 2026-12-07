@@ -85,6 +85,6 @@ for ident,w in ways.items():
 for n in raw.findall('node'):
  if tags(n).get('natural')=='tree':trees.append(nodes[n.get('id')])
 data=dict(origin=origin,bounds=[-940,-656,1137,1046],snapshot='2026-10-18',projection='Local equirectangular; x east, z south; metres',attribution='© OpenStreetMap contributors',license='https://opendatacommons.org/licenses/odbl/1-0/',buildings=buildings,roads=roads,land=land,trees=trees)
-(ROOT/'dist/campus-data.js').write_text('window.CAMPUS_DATA='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n')
-(ROOT/'dist/campus-data.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
+(ROOT/'dist/campus-data.js').write_text('window.CAMPUS_DATA='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8',newline='\n')
+(ROOT/'dist/campus-data.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8',newline='\n')
 print(json.dumps(dict(buildings=len(buildings),roads=len(roads),land=len(land),trees=len(trees),heightSources={k:sum(b['heightBasis']==k for b in buildings) for k in ['osm_height','levels','typology']})))

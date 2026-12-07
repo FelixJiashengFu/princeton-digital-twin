@@ -4,9 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f5f1"><meta name="description" content="探索普林斯顿校园的建筑、院落与故事。基于开放地图的三维校园数字孪生原型，含地标导览与自由漫游。">
 <title>Princeton Atlas · 普林斯顿校园数字孪生</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2324342e'/%3E%3Ctext x='31' y='47' font-family='Georgia,serif' font-size='42' text-anchor='middle' fill='%23f7f6f2'%3EP%3C/text%3E%3Ccircle cx='50' cy='15' r='4' fill='%23d75d26'/%3E%3C/svg%3E">
 <style>/*__CSS__*/</style>
 </head>
-<body>
+<body data-version="__VERSION__">
+<noscript><div class="noscript">此页面需要启用 JavaScript 才能显示三维校园模型。</div></noscript>
 <header class="masthead">
  <button class="brand" id="brandHome" aria-label="返回校园总览"><span class="brandmark">P<span>✦</span></span><span class="brandname">Princeton<span>CAMPUS ATLAS</span></span></button>
  <div class="header-caption"><span class="status-dot"></span> 普林斯顿大学 <span class="slash">/</span> 数字孪生探索</div>
@@ -16,16 +18,16 @@
  <aside class="sidebar" id="sidebar">
   <div class="sidebar-title"><div class="eyebrow">A PLACE TO EXPLORE</div><h1>走进普林斯顿<span>Explore the campus.</span></h1><p>在建筑之间，发现一所大学的故事。</p></div>
   <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索建筑 · Nassau Hall" aria-label="搜索建筑名称"><kbd>/</kbd></label>
-  <div class="filters" aria-label="地标分类"><button data-filter="all" class="active">全部</button><button data-filter="landmark">历史</button><button data-filter="library">图书馆</button><button data-filter="life">生活</button></div>
+  <div class="filters" aria-label="地标分类"><button data-filter="all" class="active" aria-pressed="true">全部</button><button data-filter="landmark" aria-pressed="false">历史</button><button data-filter="library" aria-pressed="false">图书馆</button><button data-filter="life" aria-pressed="false">生活</button></div>
   <div class="list-heading"><span id="listHeading">精选校园地标</span><span id="resultCount">08</span></div>
   <div id="buildingList" class="building-list" aria-label="建筑列表"></div>
   <div class="sidebar-bottom"><div class="mini-grid"><div><strong id="buildingCount">—</strong><span>模型内建筑*</span></div><div><strong>08</strong><span>精选地标</span></div></div><p>*含校园周边建筑 · OSM 地理快照</p><button id="scopeBtn" class="scope-link">查看数据来源与模型精度 <span>↗</span></button></div>
  </aside>
  <section id="viewport" class="viewport" aria-label="普林斯顿交互式三维校园模型">
-  <canvas id="scene" aria-label="三维校园。可拖动旋转，滚轮缩放；建筑也可通过左侧列表选择。" tabindex="0"></canvas>
+  <canvas id="scene" aria-label="三维校园。可拖动旋转，滚轮缩放；键盘可用方向键旋转、Shift + 方向键平移、加减号缩放；建筑也可通过左侧列表选择。" tabindex="0"></canvas>
   <div class="scene-vignette" aria-hidden="true"></div>
   <div id="labels" class="labels"></div>
-  <div class="viewport-top"><div class="view-switch" aria-label="视角模式"><button data-view="orbit" class="active">◈ <span>3D 沙盘</span></button><button data-view="top">▤ <span>俯视地图</span></button><button data-view="walk">↟ <span>自由漫游</span></button></div><button class="layers-btn" id="layersBtn" aria-expanded="false">≡ <span>图层</span></button></div>
+  <div class="viewport-top"><div class="view-switch" aria-label="视角模式"><button data-view="orbit" class="active" aria-pressed="true">◈ <span>3D 沙盘</span></button><button data-view="top" aria-pressed="false">▤ <span>俯视地图</span></button><button data-view="walk" aria-pressed="false">↟ <span>自由漫游</span></button></div><button class="layers-btn" id="layersBtn" aria-expanded="false">≡ <span>图层</span></button></div>
   <div class="map-title"><span>NEW JERSEY, USA</span><h2>A campus.<br>A world of stories.</h2><p>40.3469° N &nbsp; 74.6564° W</p></div>
   <div class="layers-panel" id="layersPanel" hidden><div class="panel-label">地图显示</div><label><input type="checkbox" id="layerLabels" checked>地标名称</label><label><input type="checkbox" id="layerTrees" checked>景观树木 <small>含示意补充</small></label><label><input type="checkbox" id="layerRoads" checked>道路与步道</label><label><input type="checkbox" id="layerUse">建筑功能配色</label><div id="useLegend" hidden><span>● 教学科研</span><span>● 图书馆</span><span>● 书院生活</span><span>● 历史地标</span></div></div>
   <button id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">☷ 建筑目录</button>
@@ -42,7 +44,7 @@
   <div id="fallback" class="fallback" hidden><h2>当前设备无法启用 3D 图形</h2><p>请在支持 WebGL 的浏览器打开。建筑目录与资料仍可阅读。</p></div>
  </section>
 </main>
-<footer><span>PRINCETON ATLAS <b>·</b> 非校方项目 · 交互原型</span><span>地图 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> <b>·</b> <span class="footer-date">地理快照 2026.10.18</span></span></footer>
-<dialog id="aboutDialog"><div class="dialog-head"><span class="eyebrow">ABOUT THIS DIGITAL TWIN</span><button id="closeAbout" aria-label="关闭说明">×</button></div><h2>真实的位置，<br>诚实的模型。</h2><p class="dialog-intro">这是普林斯顿主校园及周边的 3D 数字孪生原型，适合空间探索与建筑学习。它不是校方系统，也不是测绘级 BIM 或全校区完整复原。</p><div class="evidence-grid"><div><span>01 / 地理数据</span><h3>来自开放地图</h3><p>建筑平面、院落、道路与部分绿地来自 2026-10-18 获取的 OpenStreetMap 快照；社区数据可能存在误差、缺漏或滞后。</p></div><div><span>02 / 建筑体量</span><h3>高度与细节有简化</h3><p id="heightSummary"></p><p>地面使用平面；钟楼、屋顶、窗户与补充树木是视觉示意，不是摄影测量结果。</p></div><div><span>03 / 校园故事</span><h3>使用大学官方资料</h3><p>每个精选地标均有官方来源链接。图中建筑名称与位置以 OSM 为基础，历史介绍单独核对。</p></div><div><span>04 / 漫游与光影</span><h3>全部在本地模拟</h3><p>漫游为简化地面视角，未复原地形、楼梯或全部通行限制；光照时间不是精确日照分析。无实时人流、能耗、天气或传感器接入。</p></div></div><h3>进一步探索</h3><div class="source-links"><a href="https://www.princeton.edu/sites/default/files/documents/2025/05/2025-05-19-campus-map-spring-update.pdf" target="_blank" rel="noopener">普林斯顿官方校园地图 ↗</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 数据许可（ODbL）↗</a><button id="downloadData">下载模型地理数据 ↓</button></div><div class="dialog-note">模型范围约 2.1 × 1.7 km，包含部分周边街区；不含完整研究生院区、Forrestal 或 Meadows 校区。公共地图并不能保证建筑开放或路径可通行。</div></dialog>
+<footer><span>PRINCETON ATLAS <b>·</b> 非校方项目 · 交互原型 <b>·</b> v__VERSION__</span><span>地图 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> <b>·</b> <span class="footer-date">地理快照 2026.10.18</span></span></footer>
+<dialog id="aboutDialog"><div class="dialog-head"><span class="eyebrow">ABOUT THIS DIGITAL TWIN</span><button id="closeAbout" aria-label="关闭说明">×</button></div><h2>真实的位置，<br>诚实的模型。</h2><p class="dialog-intro">这是普林斯顿主校园及周边的 3D 数字孪生原型，适合空间探索与建筑学习。它不是校方系统，也不是测绘级 BIM 或全校区完整复原。</p><div class="evidence-grid"><div><span>01 / 地理数据</span><h3>来自开放地图</h3><p>建筑平面、院落、道路与部分绿地来自 2026-10-18 获取的 OpenStreetMap 快照；社区数据可能存在误差、缺漏或滞后。</p></div><div><span>02 / 建筑体量</span><h3>高度与细节有简化</h3><p id="heightSummary"></p><p>地面使用平面；钟楼、屋顶、窗户与补充树木是视觉示意，不是摄影测量结果。</p></div><div><span>03 / 校园故事</span><h3>使用大学官方资料</h3><p>每个精选地标均有官方来源链接。图中建筑名称与位置以 OSM 为基础，历史介绍单独核对。</p></div><div><span>04 / 漫游与光影</span><h3>全部在本地模拟</h3><p>漫游为简化地面视角，未复原地形、楼梯或全部通行限制；光照时间不是精确日照分析。无实时人流、能耗、天气或传感器接入。</p></div></div><h3>进一步探索</h3><div class="source-links"><a href="https://www.princeton.edu/sites/default/files/documents/2025/05/2025-05-19-campus-map-spring-update.pdf" target="_blank" rel="noopener">普林斯顿官方校园地图 ↗</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 数据许可（ODbL）↗</a><button id="downloadData">下载模型地理数据 ↓</button></div><div class="dialog-note">模型范围约 2.1 × 1.7 km，包含部分周边街区；不含完整研究生院区、Forrestal 或 Meadows 校区。公共地图并不能保证建筑开放或路径可通行。<br>版本 v__VERSION__ · 地理快照 2026-10-18 · 键盘：/ 搜索，方向键旋转，Shift + 方向键平移，+ / − 缩放，Esc 返回。</div></dialog>
 <script>/*__THREE__*/</script><script>/*__DATA__*/</script><script>window.LANDMARKS=/*__LANDMARKS__*/;</script><script>/*__APP__*/</script>
 </body></html>
