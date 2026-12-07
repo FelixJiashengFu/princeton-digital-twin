@@ -33,11 +33,40 @@ const byId = new Set(ids);
 for (const l of landmarks) {
   check(byId.has(l.id), `landmark not in model: ${l.id} ${l.en}`);
   check(/^https:\/\//.test(l.source), `landmark source is not https: ${l.id}`);
+  check(typeof l.story === 'string' && l.story.length > 60, `landmark has no history story: ${l.id} ${l.en}`);
 }
+check(new Set(landmarks.map(l => l.id)).size === landmarks.length, 'duplicate landmark ids');
 const app = text('source/app.js');
 new vm.Script(app, { filename: 'source/app.js' }); // throws on a syntax error
-const tour = JSON.parse(app.match(/const tourOrder=(\[[^\]]+\])/)[1].replace(/'/g, '"'));
-check(tour.length === landmarks.length && tour.every(id => landmarks.some(l => l.id === id)), 'tour order and landmarks disagree');
+// The tour walks every landmark in library order; the template must not hard-code a stop count.
+check(/const tourOrder=L\.map\(l=>l\.id\)/.test(app), 'tour order is not derived from the landmark library');
+check(!/id="tourStep">\s*\d/.test(text('source/index.template.html')), 'template hard-codes a tour stop count');
+check(!/id="(resultCount|landmarkCount)">\s*\d/.test(text('source/index.template.html')), 'template hard-codes a landmark count');
+
+// History layer: every official year must point at a real building, and the
+// generated bundle must agree with the source file.
+const history = JSON.parse(text('source/history.json'));
+const historyJs = text('dist/history-data.js');
+check(historyJs.startsWith('window.HISTORY_DATA=') && historyJs.trimEnd().endsWith(';'), 'history-data.js wrapper changed');
+const historyData = JSON.parse(historyJs.trim().slice('window.HISTORY_DATA='.length, -1));
+check(Object.keys(historyData.years).length === history.buildings.length, 'history-data.js year count differs from history.json');
+for (const b of history.buildings) {
+  check(byId.has(b.id), `history year points at a building outside the model: ${b.id} ${b.name}`);
+  check(Number.isInteger(b.year) && b.year >= 1746 && b.year <= 2026, `implausible year: ${b.id} ${b.year}`);
+}
+for (const m of history.milestones) {
+  check(Number.isInteger(m.year) && m.year >= 1746 && m.year <= 2026, `implausible milestone year: ${m.year}`);
+  check(typeof m.zh === 'string' && m.zh.length > 4 && typeof m.en === 'string' && m.en.length > 4, `milestone lacks zh/en text: ${m.year}`);
+  if (m.focus) check(byId.has(m.focus), `milestone focus is not in the model: ${m.year} ${m.focus}`);
+}
+check(history.milestones.every((m, i, a) => i === 0 || a[i - 1].year <= m.year), 'milestones are not sorted by year');
+check(history.eras.length > 0 && history.eras.every(e => /^#[0-9a-f]{6}$/i.test(e.color)), 'era colour is not a hex value');
+// Every landmark that has an official year must also carry it in the landmark library,
+// so the detail panel and the time machine never disagree.
+for (const l of landmarks) {
+  const y = historyData.years[l.id];
+  if (y) check(String(y.y) === String(l.year), `landmark year disagrees with official chronology: ${l.id} ${l.year} vs ${y.y}`);
+}
 
 const entries = ['index.html', 'all-in-one.html', 'dist/index.html'].map(p => [p, read(p)]);
 const digest = b => createHash('sha256').update(b).digest('hex');
@@ -55,9 +84,11 @@ const counts = { buildings: data.buildings.length, roads: data.roads.length, lan
 for (const [key, n] of Object.entries({ buildings: counts.buildings, roads: counts.roads, land: counts.land })) {
   check(readme.includes(`${n} `), `README does not state the ${key} count ${n}`);
 }
+check(readme.includes(`${landmarks.length} `), `README does not state the landmark count ${landmarks.length}`);
+check(readme.includes(`${history.buildings.length} `), `README does not state the dated-building count ${history.buildings.length}`);
 const heights = {};
 for (const b of data.buildings) heights[b.heightBasis] = (heights[b.heightBasis] || 0) + 1;
 
-console.log(JSON.stringify({ version, ...counts, heights, landmarks: landmarks.length, htmlBytes: entries[0][1].length, sha256: digest(entries[0][1]) }, null, 1));
+console.log(JSON.stringify({ version, ...counts, heights, landmarks: landmarks.length, datedBuildings: history.buildings.length, milestones: history.milestones.length, eras: history.eras.length, htmlBytes: entries[0][1].length, sha256: digest(entries[0][1]) }, null, 1));
 if (failures.length) { console.error(`\n${failures.length} check(s) failed:\n- ${failures.join('\n- ')}`); process.exit(1); }
 console.log('All static checks passed.');
