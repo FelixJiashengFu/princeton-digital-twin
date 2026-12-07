@@ -1,13 +1,14 @@
 from pathlib import Path
-import json
 root=Path(__file__).resolve().parents[1]
-html=(root/'source/index.template.html').read_text()
-replacements={'/*__CSS__*/':(root/'source/style.css').read_text(),'/*__THREE__*/':(root/'dist/vendor/three.min.js').read_text(),'/*__DATA__*/':(root/'dist/campus-data.js').read_text(),'/*__LANDMARKS__*/':(root/'source/landmarks.json').read_text(),'/*__APP__*/':(root/'source/app.js').read_text()}
+# Explicit UTF-8 and LF so the build gives identical bytes on Windows, macOS and Linux.
+read=lambda p:(root/p).read_text(encoding='utf-8')
+version=read('VERSION').strip()
+html=read('source/index.template.html').replace('__VERSION__',version)
+replacements={'/*__CSS__*/':read('source/style.css'),'/*__THREE__*/':read('dist/vendor/three.min.js'),'/*__DATA__*/':read('dist/campus-data.js'),'/*__LANDMARKS__*/':read('source/landmarks.json'),'/*__APP__*/':read('source/app.js')}
 for marker,value in replacements.items():
  assert marker in html
  html=html.replace(marker,value)
 assert '/*__' not in html
-(root/'dist/index.html').write_text(html)
-(root/'all-in-one.html').write_text(html)
-(root/'index.html').write_text(html)
-print(f'Built standalone HTML: {len(html.encode()):,} bytes')
+for target in ('dist/index.html','all-in-one.html','index.html'):
+ (root/target).write_text(html,encoding='utf-8',newline='\n')
+print(f'Built Princeton Atlas v{version}: {len(html.encode()):,} bytes')
