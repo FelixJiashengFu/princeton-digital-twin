@@ -80,7 +80,8 @@ check(f0 === 1 && f1 === 2.2 && f2 === 2.2, `Shift and the ⇧ button sprint at 
 await page.evaluate(() => window.__atlas.setMode('orbit'));
 await page.waitForTimeout(300);
 s = await st(page);
-check(s.sky === false && s.nearby === null, 'sky and nearby card go away off foot');
+// Since v1.6.0 the sky dome is part of every view; the nearby card is still for walking only.
+check(s.nearby === null, 'the nearby card goes away off foot');
 await page.close();
 
 page = await open('#w=' + w);

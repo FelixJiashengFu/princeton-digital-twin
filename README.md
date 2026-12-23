@@ -2,7 +2,7 @@
 
 一个可以离线打开的中文 3D 校园探索原型。模型包含主校园及部分周边街区的 **953 个建筑对象、2018 条道路/步道对象、227 个景观多边形**，并为 31 个地标提供来源可追溯的中文介绍与历史故事；**114 栋建筑带有官方落成年份**，可在「时光机」中按年份生长。v1.2.0 起，建筑换上了 **Blender 生成的示意坡屋顶**，地面带有 **Blender Cycles 烘焙的环境光遮蔽**。
 
-当前版本 **v1.5.0**（见 [`VERSION`](VERSION) 与 [更新记录](CHANGELOG.md)）。
+当前版本 **v1.6.0**（见 [`VERSION`](VERSION) 与 [更新记录](CHANGELOG.md)）。
 
 ## 打开
 
@@ -10,7 +10,7 @@
 
 ![校园模型预览](preview.png)
 
-- 下载仓库后打开根目录 `index.html` / `all-in-one.html`，用支持 WebGL 的浏览器即可运行（Release 页面提供历史版本的单文件 HTML）。运行资源已全部内嵌，不需要网络；v1.5.0 已用无头 Chromium 以 `file://` 直接打开验证。
+- 下载仓库后打开根目录 `index.html` / `all-in-one.html`，用支持 WebGL 的浏览器即可运行（Release 页面提供历史版本的单文件 HTML）。运行资源已全部内嵌，不需要网络；v1.6.0 已用无头 Chromium 以 `file://` 直接打开验证。
 - `index.html`、`all-in-one.html` 和 `dist/index.html` 内容相同。重建脚本同步更新三个入口。
 - 浏览器需要支持 WebGL。无法启用 3D 时，仍可使用建筑目录阅读介绍。
 
@@ -25,6 +25,9 @@
 - 左侧可用中英文名称搜索，最多列出 100 条并显示总数；手机使用“建筑目录”打开侧栏。
 - 导览包含 31 站（与地标库等长），可手动切换或自动播放，每站约 8.5 秒；自动播放时手动切站会重新计时。
 - **配色与四季**：建筑按类型上色（学院区暖色石材与蓝灰石板屋顶、商铺红砖、住宅彩色外墙与红褐屋顶、1950 年后的建筑浅色混凝土与玻璃），草地、步道、水面和天空也更鲜明。「图层」顶部可切换春夏秋冬：春天有樱花色的树，秋天红黄树叶，冬天屋顶和草地积雪；冬天还会下雪，秋天飘落叶，春天飘花瓣（「季节天气」可关，系统开启「减少动态效果」时默认关闭）。楼体有加深的墙基和檐口下的亮带。这些颜色都是示意，OSM 没有外墙和屋顶颜色；只有约瑟夫·亨利故居按资料用了红砖色。
+- **校园师生**：330 个 Blender 低多边形人物（260 名学生背书包，70 位教授穿长外套、提公文包）沿 288 条步道走动，靠右行，摆臂迈步，走在别人后面会放慢，不会穿过楼、树干、路灯杆或彼此；漫游时也挡路。夜里只有三成的人在外面。拉近（距离约 480 米以内）或漫游时才显示，时光机里隐藏。人物都是示意的普通角色，不对应任何真实的人。
+- **住宅烟囱**：Blender 给 312 栋坡顶住宅加了示意烟囱。
+- **画面**：Blender 做的三种树冠（宽冠阔叶树、窄冠直立树、三层松柏，松柏四季常绿）；鸟瞰时也有渐变天空和随距离加深的雾；阴影范围跟着视角收紧，拉近时阴影清晰；夜里约六成窗户亮暖光、其余是暗的；水面有轻微波光。树种是示意，不是树木普查。
 - 可切换地标名称、树木、步道、**步道路灯**（示意，夜间亮起并在地面投下光斑）、**Blender 屋顶**、**地面环境光遮蔽**、建筑用途配色与**建筑年代配色**（8 个时代色带）；光照时间 06:00–22:00 为演示。
 - 「关于模型」里可以下载 3D 建筑模型（GLB）。
 
@@ -76,6 +79,8 @@
 ```sh
 uv venv -p 3.11 .venv && uv pip install -p .venv/bin/python bpy==5.0.1 shapely   # 或用本机 Blender: blender -b -P ...
 .venv/bin/python blender/build_models.py      # → build/blender/campus-raw.glb（未压缩，可直接导入 Blender）与 roofs.json
+.venv/bin/python blender/build_people.py      # → build/blender/campus-people.glb（师生人物的 8 个部件）
+.venv/bin/python blender/build_trees.py       # → build/blender/campus-trees.glb（三种树冠）
 .venv/bin/python blender/bake_ground_ao.py    # → build/blender/ground-ao.png（约 40 秒，4 核 CPU）
 .venv/bin/python blender/render_preview.py build/blender/campus-raw.glb build/blender/preview.png core   # 可选：Cycles 渲染
 (cd tools && npm install) && node tools/pack-models.mjs   # → dist/models/*.glb / *.webp 与 dist/campus-models.js
@@ -120,6 +125,7 @@ node qa/verify-v4.mjs             # v1.3.0：分享链接、漫游加速、附�
 node qa/verify-v5.mjs             # v1.4.0：配色与四季
 node qa/check-roofs.mjs           # v1.4.1：每个屋顶三角面都朝上（需先 cd tools && npm install）
 node qa/verify-v6.mjs             # v1.5.0：季节天气、标签避让、楼体细节
+node qa/verify-v7.mjs             # v1.6.0：校园师生、住宅烟囱
 node qa/audit-clipping.mjs        # v1.5.0：穿模排查（树、路灯、窗户、屋顶、重叠楼体、地面图层、近裁剪面）
 python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 ```
