@@ -89,7 +89,34 @@ const pos = await page.evaluate(() => window.__atlas.walkParam());
 check(s.mode === 'walk' && pos.split(',').slice(0, 2).join() === w.split(',').slice(0, 2).join(), `#w=${w} drops you at the same spot (${pos})`);
 await page.close();
 
-// 5. Phone layout with the nearby card and walk buttons.
+// 5. Details: three new landmarks in the tour, street lamps, minimap teleport.
+page = await open();
+const d = await page.evaluate(() => { const a = window.__atlas; return { landmarks: a.landmarks.length, ids: a.landmarks.map(l => l.id), lamps: a.lamps.userData.count, visible: a.lamps.visible }; });
+check(d.landmarks === 31 && ['141233380', '141297741', '59268019'].every(id => d.ids.includes(id)), `31 landmarks incl. Henry House, Holder Hall, Baker Rink (${d.landmarks})`);
+check(d.lamps > 100 && d.visible, `street lamps placed along footpaths (${d.lamps})`);
+await page.evaluate(() => window.__atlas.setLight(21));
+const night = await page.evaluate(() => window.__atlas.lamps.userData.pool.visible);
+await page.evaluate(() => window.__atlas.setLight(14));
+const day = await page.evaluate(() => window.__atlas.lamps.userData.pool.visible);
+check(night && !day, 'light pools only at night');
+await page.evaluate(() => { window.__atlas.tmOpen(); window.__atlas.applyYear(1800); });
+check(await page.evaluate(() => !window.__atlas.lamps.visible), 'lamps hidden in the time machine');
+await page.evaluate(() => { window.__atlas.tmClose(); window.__atlas.select('27341267', false); window.__atlas.setMode('walk'); });
+await page.waitForTimeout(500);
+const tp = await page.evaluate(() => { const a = window.__atlas, c = document.querySelector('#miniMap'), r = c.getBoundingClientRect(), [x0, z0, x1, z1] = a.data.bounds;
+  // aim at an open spot: Cannon Green, just north of the Chapel; fall back to a scan for free ground
+  let target = null; for (let dx = 0; dx < 200 && !target; dx += 7) for (let dz = 0; dz < 200 && !target; dz += 7) { const x = -100 + dx, z = -150 + dz; if (!a.blocked(x, z, 2)) target = [x, z]; }
+  return { x: r.left + (target[0] - x0) / (x1 - x0) * r.width, y: r.top + (target[1] - z0) / (z1 - z0) * r.height, target }; });
+await page.mouse.click(tp.x, tp.y);
+await page.waitForTimeout(300);
+const after = await page.evaluate(() => [window.__atlas.walk.x, window.__atlas.walk.z]);
+check(Math.hypot(after[0] - tp.target[0], after[1] - tp.target[1]) < 20, `minimap click teleports on foot, within one minimap pixel (~16 m) (${after.map(v => v.toFixed(0))} vs ${tp.target})`);
+await page.evaluate(() => window.__atlas.setLight(21));
+await page.waitForTimeout(400);
+await page.screenshot({ path: shots + 'v4-night-walk.png' });
+await page.close();
+
+// 6. Phone layout with the nearby card and walk buttons.
 page = await open('#w=' + w, { width: 390, height: 844 });
 const overflow = await page.evaluate(() => { const r = document.querySelector('#nearby').getBoundingClientRect(); return { left: r.left, right: r.right, vw: innerWidth, hidden: document.querySelector('#nearby').hidden }; });
 check(!overflow.hidden && overflow.left >= 0 && overflow.right <= overflow.vw, `390 px: nearby card fits (${overflow.left.toFixed(0)}–${overflow.right.toFixed(0)})`);
