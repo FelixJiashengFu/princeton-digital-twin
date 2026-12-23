@@ -55,6 +55,18 @@ await page.evaluate(() => { window.__atlas.orbit.r = 100; }); await page.waitFor
 check(await page.evaluate(() => window.__atlas.people.group.visible === false), 'no figures inside the time machine');
 await page.close();
 
+// Look: Blender tree crowns, a shadow box that follows the view, lit and dark windows at night.
+page = await open();
+await page.waitForFunction(() => window.__atlas.state.treeModels === 3, null, { timeout: 20000 }).catch(() => {});
+const look = await page.evaluate(() => { const A = window.__atlas, C = A.crownMeshes; return { models: A.state.treeModels, conifers: C.conifer.count, round: C.round.count, oval: C.oval.count, far: A.renderer && window.__atlas.scene.children.find(o => o.isDirectionalLight)?.shadow.camera.right }; });
+check(look.models === 3 && look.conifers > 50 && look.oval > 50 && look.round > 100, `Blender tree crowns: ${look.round} broad, ${look.oval} upright, ${look.conifers} conifers`);
+await page.evaluate(() => { const o = window.__atlas.orbit; o.r = 150; }); await page.mouse.move(700, 450); await page.mouse.wheel(0, 1); await page.waitForTimeout(1500);
+const near = await page.evaluate(() => window.__atlas.scene.children.find(o => o.isDirectionalLight).shadow.camera.right);
+check(look.far > 600 && near < 200, `the shadow box tightens close up (${Math.round(look.far)} m → ${Math.round(near)} m half-width)`);
+const win = await page.evaluate(() => { window.__atlas.setLight(21); const w = window.__atlas.windows, c = w.instanceColor.array; let lit = 0; for (let i = 0; i < w.count; i++) if (c[i * 3] > .5) lit++; return lit / w.count; });
+check(win > .45 && win < .7, `at night ${Math.round(win * 100)}% of windows are lit, the rest dark`);
+await page.close();
+
 // A street-level view a few metres behind one of the figures.
 page = await open('#w=-204,-256,218');
 const at = await page.evaluate(() => { const a = window.__atlas.people.agents.filter(a => a.x)[5]; return [a.x - a.hx * 6 + a.hz * 1.5, a.z - a.hz * 6 - a.hx * 1.5, Math.atan2(a.hx, -a.hz) * 180 / Math.PI]; });

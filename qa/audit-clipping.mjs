@@ -32,8 +32,8 @@ const r = await page.evaluate(() => {
   const out = {}, ex = {};
   const note = (k, v) => { out[k] = (out[k] || 0) + 1; if ((ex[k] ||= []).length < 5) ex[k].push(v); };
   // trees: trunk inside a building, or crown reaching into one
-  const crowns = A.crowns, trunks = crowns.parent.children[0], m = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
-  for (let i = 0; i < crowns.count; i++) { crowns.getMatrixAt(i, m); m.decompose(pos, q, sc); const p = [pos.x, pos.z], rad = sc.x, low = pos.y - sc.y;
+  const m = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+  for (const crowns of A.crownMeshes ? Object.values(A.crownMeshes) : [A.crowns]) for (let i = 0; i < crowns.count; i++) { crowns.getMatrixAt(i, m); m.decompose(pos, q, sc); const p = [pos.x, pos.z], rad = sc.x, low = pos.y - sc.y;
     for (const b of near(p[0], p[1], rad)) { if (inside(p, b)) { note('treeInBuilding', b.id); break; } if (edgeD(p, b) < rad * .8 && low < top(b)) { note('crownIntoBuilding', b.id); break; } } }
   // lamps
   const post = A.lamps?.children[0];
