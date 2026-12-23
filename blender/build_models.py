@@ -131,6 +131,7 @@ def add_body(bm, rings, h, bid, layer, cap=True):
     caps = [g for g in res['geom'] if isinstance(g, bmesh.types.BMFace)]
     for f in caps:
         f.material_index = 0
+        f.normal_update()  # bmesh does not compute a new face\'s normal
         if f.normal.z < 0:
             f.normal_flip()
     return caps
@@ -156,16 +157,19 @@ def add_rect_roof(bm, plan, h, bid, layer):
         bm.verts.remove(k1)
     for vs in slopes:
         f = bm.faces.new(vs)
+        f.normal_update()  # bmesh does not compute a new face\'s normal
         if f.normal.z < 0:
             f.normal_flip()
         f.material_index = 0
     for vs, outward in ends:
         f = bm.faces.new(vs)
         if plan['kind'] == 'gable':
+            f.normal_update()  # bmesh does not compute a new face\'s normal
             if f.normal.x * outward[0] + f.normal.y * outward[1] < 0:
                 f.normal_flip()
             f.material_index = 1
         else:
+            f.normal_update()  # bmesh does not compute a new face\'s normal
             if f.normal.z < 0:
                 f.normal_flip()
             f.material_index = 0
@@ -228,6 +232,7 @@ def add_triangles(bm, tris, bid, layer):
             f = bm.faces.new(vs)
         except ValueError:
             continue
+        f.normal_update()  # bmesh does not compute a new face\'s normal
         if f.normal.z < 0:
             f.normal_flip()
         f.material_index = 0
@@ -267,6 +272,14 @@ def build():
         bmesh.ops.remove_doubles(bm, verts=verts, dist=0.01)
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts, edges=bm.edges,
                              delimit={'MATERIAL'})
+    # Triangulate here rather than in the exporter, so every roof triangle can be
+    # checked: welding and merging can leave slivers wound the wrong way.
+    bmesh.ops.dissolve_degenerate(bm, dist=0.005, edges=bm.edges)
+    bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY', ngon_method='BEAUTY')
+    for f in bm.faces:
+        f.normal_update()
+        if f.material_index == 0 and f.normal.z < 0:
+            f.normal_flip()
     return bm, stats, per_building
 
 

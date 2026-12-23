@@ -1,5 +1,11 @@
 # 验收记录
 
+## v1.4.1 · 2026-12-23
+
+- 问题来自用户 iPad 截图：复杂屋顶不见、黑色锯齿。在无头 Chromium 的 v1.4.0 截图里同样可见，之前的检查只看了整体画面，没有发现。
+- `node qa/check-roofs.mjs`：屋顶三角面 29,587 个，朝下 1 个（0.1 m²），通过；同一脚本对 v1.4.0 的 GLB 报告 23,219 个朝下。
+- `node qa/check.mjs`、`verify-v3.mjs`、`verify-v4.mjs`、`verify-v5.mjs` 全部通过，0 报错。`v5-*.png`、`preview.png`、`social.jpg` 已重新截图。
+
 ## v1.4.0 · 2026-12-23
 
 ### 已完成
