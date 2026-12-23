@@ -120,6 +120,7 @@ node qa/verify-v4.mjs             # v1.3.0：分享链接、漫游加速、附�
 node qa/verify-v5.mjs             # v1.4.0：配色与四季
 node qa/check-roofs.mjs           # v1.4.1：每个屋顶三角面都朝上（需先 cd tools && npm install）
 node qa/verify-v6.mjs             # v1.5.0：季节天气、标签避让、楼体细节
+node qa/audit-clipping.mjs        # v1.5.0：穿模排查（树、路灯、窗户、屋顶、重叠楼体、地面图层、近裁剪面）
 python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 ```
 
