@@ -44,6 +44,15 @@ mkdirSync(at('dist/models'), { recursive: true });
 const glb = await io.writeBinary(doc);
 writeFileSync(at('dist/models/campus-buildings.glb'), glb);
 
+// Campus figures (blender/build_people.py): eight small parts the page instances.
+const people = await io.read(at('build/blender/campus-people.glb').pathname);
+people.getRoot().getAsset().generator = `Blender ${report.blender} (blender/build_people.py) + glTF-Transform`;
+await people.transform(dedup(), prune(), quantize({ pattern: /^POSITION$/, quantizePosition: 14 }));
+people.createExtension(EXTMeshoptCompression).setRequired(true)
+  .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
+const peopleGlb = await io.writeBinary(people);
+writeFileSync(at('dist/models/campus-people.glb'), peopleGlb);
+
 const ao = await sharp(readFileSync(at('build/blender/ground-ao.png'))).greyscale()
   .webp({ quality: 72, effort: 6 }).toBuffer();
 writeFileSync(at('dist/models/ground-ao.webp'), ao);
@@ -59,8 +68,9 @@ const models = {
   version, generator: doc.getRoot().getAsset().generator, bounds: data.bounds,
   counts: report.roofs, triangles, roofs, lowered,
   buildings: Buffer.from(glb).toString('base64'),
+  people: Buffer.from(peopleGlb).toString('base64'),
   groundAO: 'data:image/webp;base64,' + ao.toString('base64'),
 };
 writeFileSync(at('dist/campus-models.js'), 'window.CAMPUS_MODELS=' + JSON.stringify(models) + ';\n');
-console.log(JSON.stringify({ glbBytes: glb.byteLength, aoBytes: ao.length, triangles, roofs: report.roofs,
+console.log(JSON.stringify({ glbBytes: glb.byteLength, peopleBytes: peopleGlb.byteLength, aoBytes: ao.length, triangles, roofs: report.roofs,
   jsBytes: readFileSync(at('dist/campus-models.js')).length }));

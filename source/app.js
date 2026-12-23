@@ -40,7 +40,7 @@ function seasonCrown(r,c){const [a,b,d]=r;switch(state.season){case 'spring':ret
 function setSeason(sea){if(!SEASONS[sea])sea='summer';state.season=sea;$$('[data-season]').forEach(x=>{const on=x.dataset.season===sea;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});if(!engine)return;
  const c=new THREE.Color();treeRand.forEach((r,i)=>crownMesh.setColorAt(i,seasonCrown(r,c)));crownMesh.instanceColor.needsUpdate=true;
  const snow=sea==='winter';for(const m of [ground.material,...Object.values(landMatsRef)]){if(m.userData.summer===undefined)continue;const base=new THREE.Color(m.userData.summer);if(snow&&m!==landMatsRef.water&&m!==landMatsRef.parking)base.lerp(new THREE.Color(0xf1f5f7),.85);else if(sea==='autumn')base.lerp(new THREE.Color(0xc9b46a),.25);else if(sea==='spring')base.lerp(new THREE.Color(0xb8e08a),.2);m.color.copy(base);}
- makeWeather(sea);highlight(state.selected);if(state.ready)syncHash();dirty=true;}let windowMatrices=[],nearbyTimer=0,sky=null;
+ makeWeather(sea);colorPeople();highlight(state.selected);if(state.ready)syncHash();dirty=true;}let windowMatrices=[],nearbyTimer=0,sky=null;
 const addDecor=(id,o)=>{if(!decor.has(id))decor.set(id,[]);decor.get(id).push(o);return o;};
 const meshes=new Map(),labels=new Map(),keys=new Set(),bounds=D.bounds;
 const orbit={x:-95,z:-90,r:780,phi:.80,theta:-.48};const walk={x:0,z:0,yaw:0,pitch:.05},vel={x:0,z:0};
@@ -134,7 +134,7 @@ function loadBlenderModels(){
   gltf.scene.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,p=g.attributes.position,bid=g.attributes._bid,ix=g.index,slot=o.material.name==='wall'?1:0;if(!bid||!ix)throw Error('mesh without building index');
    for(let t=0;t<ix.count;t++){const k=bid.getX(ix.getX(t-t%3)),out=parts[k]?.[slot];if(!out)continue;v.fromBufferAttribute(p,ix.getX(t)).applyMatrix4(o.matrixWorld);out.push(v.x,v.y,v.z);}g.dispose();});
   let n=0;D.buildings.forEach((b,k)=>{const [r,w]=parts[k],m=meshes.get(b.id);if(!r.length&&!w.length)return;const geo=new THREE.BufferGeometry(),a=new Float32Array(r.length+w.length);a.set(r);a.set(w,r.length);geo.setAttribute('position',new THREE.BufferAttribute(a,3));geo.addGroup(0,r.length/3,0);geo.addGroup(r.length/3,w.length/3,1);geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();m.userData.plainGeo=m.geometry;m.userData.blenderGeo=geo;m.userData.top=geo.boundingBox.max.y;n++;});
-  blender=n>0;state.blender=n;setRoofs($('#layerRoofs').checked);}catch(e){off(e.message);}},e=>off(e?.message||e));}).catch(e=>off(e?.message||e));
+  blender=n>0;state.blender=n;setRoofs($('#layerRoofs').checked);}catch(e){off(e.message);}loadPeople(loader);},e=>off(e?.message||e));}).catch(e=>off(e?.message||e));
 }
 function setRoofs(on){for(const m of meshes.values()){const g=on?m.userData.blenderGeo:m.userData.plainGeo;if(g&&m.geometry!==g)m.geometry=g;}syncDecor();if(state.selected)showDetail(state.selected);}
 function roofNote(id){if(!blenderOn())return '屋顶未单独建模（平顶体量）';const r=MODELS.roofs?.[id];return r?`屋顶：${{h:'四坡顶',g:'双坡（人字）顶',p:'坡屋顶'}[r[0]]}，高约 ${r[1]} m，Blender 按平面生成的示意，非实测`:'平屋顶体量';}
@@ -201,12 +201,60 @@ function stepWeather(dt,t){if(!weather||!weather.pts.visible)return;const walkin
  for(let i=0;i<speed.length;i++){let k=i*3;if(!weather.init){p[k]=cx+p[k]*R;p[k+1]*=H;p[k+2]=cz+p[k+2]*R;}
   p[k+1]-=speed[i]*dt*(walking?1:3);p[k]+=Math.sin(s*.7+phase[i])*sway*dt;p[k+2]+=Math.cos(s*.5+phase[i]*1.3)*sway*.6*dt;if(p[k+1]<0)p[k+1]+=H;else if(p[k+1]>H)p[k+1]=H*(phase[i]/6.3);p[k]=wrap(p[k],cx);p[k+2]=wrap(p[k+2],cz);}
  weather.init=true;weather.pts.geometry.attributes.position.needsUpdate=true;dirty=true;}
+// Illustrative students and professors (blender/build_people.py) walking the footpaths.
+// Generic low-poly figures, not real people. Each body part is one InstancedMesh;
+// legs and arms swing as they walk. Shown from close range and on foot only.
+let people=null;
+const HIP=.86,SHOULDER=1.42;
+const SKIN=[0xf1d3bd,0xe8bf9d,0xd6a27a,0xc08a5f,0x9c6a45,0x7a4f32,0x5c3a24];
+const HAIR=[0x1d1713,0x2d2018,0x4a3222,0x6b4a2e,0x9a7a4c,0xc9b48a,0x8f8a84,0xc7c3bd];
+const SHIRT={summer:[0x3f6fb5,0xd85a3a,0x2f8a6a,0xe8c34a,0xf2f2ee,0x7a4fa0,0xd9827a,0x4fa3c9,0xe07a2e],winter:[0x2b3a55,0x7a2e2e,0x2f4a3a,0x5a5a62,0xb5452e,0x3a5f8a,0x4a3a2e]};
+const PANTS=[0x2e3440,0x3b4a66,0x5a4a3a,0x23262b,0x6a6e72,0xb7a582];
+const COAT=[0x2c2f36,0x4a3b30,0x3b4250,0x5b5145,0x6e3b33];
+const BAG=[0xd9622b,0x2f6fb0,0x3a7a52,0x24272c,0xc9a03a,0x8a3f6a];
+function loadPeople(loader){if(!MODELS?.people)return;let bin;try{bin=Uint8Array.from(atob(MODELS.people),c=>c.charCodeAt(0));}catch(e){return;}
+ loader.parse(bin.buffer,'',gltf=>{try{makePeople(gltf);}catch(e){console.warn('figures unavailable:',e.message);}},e=>console.warn('figures unavailable:',e?.message||e));}
+function makePeople(gltf){gltf.scene.updateMatrixWorld(true);const geo={};// Positions arrive quantised (normalised int16): unpack to floats before moving them into place.
+ gltf.scene.traverse(o=>{if(o.isMesh){const q=o.geometry.attributes.position,f=new Float32Array(q.count*3);for(let i=0;i<q.count;i++)f.set([q.getX(i),q.getY(i),q.getZ(i)],i*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setIndex(o.geometry.index);g.applyMatrix4(o.matrixWorld);geo[o.name]=g;}});
+ // Routes: footpaths that never pass through a building, a tree trunk or a lamp post.
+ const routes=[];for(const r of D.roads){if(!['footway','path','pedestrian'].includes(r.type)||r.points.length<2)continue;const pts=r.points,cum=[0];let ok=true;
+  for(let i=1;i<pts.length&&ok;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);cum.push(cum[i-1]+len);for(let d=0;d<=len;d+=1.5){const x=a[0]+(b[0]-a[0])*d/(len||1),z=a[1]+(b[1]-a[1])*d/(len||1);if(x<-560||x>700||z<-420||z>770||blocked(x,z,1.3)||hitObstacle(x,z,1.3)){ok=false;break;}}}
+  if(ok&&cum[cum.length-1]>25)routes.push({pts,cum,len:cum[cum.length-1]});}
+ if(!routes.length)return;const total=routes.reduce((a,r)=>a+r.len,0);let seed=1756;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const pickRoute=()=>{let t=rnd()*total;for(const r of routes){if((t-=r.len)<=0)return r;}return routes[0];};
+ const S=260,P=70,N=S+P,agents=[];
+ for(let i=0;i<N;i++){const prof=i>=S,r=pickRoute();agents.push({prof,r,s:rnd()*r.len,dir:rnd()<.5?1:-1,lane:.35+rnd()*.6,speed:prof?1.05+rnd()*.25:1.2+rnd()*.35,phase:rnd()*6.3,seg:0,skin:SKIN[(rnd()*SKIN.length)|0],hair:HAIR[prof&&rnd()<.45?6+((rnd()*2)|0):(rnd()*6)|0],shirt:rnd(),pants:PANTS[(rnd()*PANTS.length)|0],coat:COAT[(rnd()*COAT.length)|0],bag:BAG[(rnd()*BAG.length)|0],x:0,z:0,hx:0,hz:-1,wait:0});}
+ const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,flatShading:true}),mk=(name,count)=>{const m=new THREE.InstancedMesh(geo[name],mat,count);m.castShadow=true;m.frustumCulled=false;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(m);return m;};
+ const group=new THREE.Group();group.visible=false;scene.add(group);
+ const parts={student:mk('torso_student',S),prof:mk('torso_prof',P),backpack:mk('backpack',S),briefcase:mk('briefcase',P),head:mk('head',N),hair:mk('hair',N),leg:mk('leg',2*N),arm:mk('arm',2*N)};
+ people={group,agents,parts,routes:routes.length};colorPeople();}
+function colorPeople(){if(!people)return;const c=new THREE.Color(),P=people.parts,pal=state.season==='winter'||state.season==='autumn'?SHIRT.winter:SHIRT.summer;let k={student:0,prof:0,backpack:0,briefcase:0,head:0,hair:0,leg:0,arm:0};
+ for(const a of people.agents){const top=a.prof?a.coat:pal[(a.shirt*pal.length)|0];P[a.prof?'prof':'student'].setColorAt(k[a.prof?'prof':'student']++,c.setHex(top));if(a.prof)P.briefcase.setColorAt(k.briefcase++,c.setHex(0x5a3a24));else P.backpack.setColorAt(k.backpack++,c.setHex(a.bag));
+  P.head.setColorAt(k.head++,c.setHex(a.skin));P.hair.setColorAt(k.hair++,c.setHex(a.hair));for(let j=0;j<2;j++){P.leg.setColorAt(k.leg++,c.setHex(a.prof?0x2a2c31:a.pants));P.arm.setColorAt(k.arm++,c.setHex(top));}}
+ for(const m of Object.values(P))if(m.instanceColor)m.instanceColor.needsUpdate=true;people.colorOrder=true;}
+const peopleOn=()=>people&&$('#layerPeople').checked&&!state.timing&&(state.mode==='walk'||orbit.r<480);
+function routeAt(r,s,out){let i=1;while(i<r.cum.length-1&&r.cum[i]<s)i++;const a=r.pts[i-1],b=r.pts[i],seg=r.cum[i]-r.cum[i-1]||1,t=(s-r.cum[i-1])/seg;out.x=a[0]+(b[0]-a[0])*t;out.z=a[1]+(b[1]-a[1])*t;out.dx=(b[0]-a[0])/seg;out.dz=(b[1]-a[1])/seg;return out;}
+const _M=new THREE.Matrix4(),_L=new THREE.Matrix4(),_R=new THREE.Matrix4(),_T=new THREE.Matrix4(),_p={x:0,z:0,dx:0,dz:0};
+function stepPeople(dt){if(!people)return;const on=peopleOn();people.group.visible=!!on;if(!on)return;
+ const night=state.time>=19.5||state.time<=6.5,share=night?.3:1,A=people.agents,P=people.parts,grid=new Map(),key=(x,z)=>Math.floor(x/2)+','+Math.floor(z/2);
+ A.forEach((a,i)=>{if(!(a.x||a.z)||(i%10)/10>=share)return;const k=key(a.x,a.z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(a);});
+ const k={student:0,prof:0,backpack:0,briefcase:0,head:0,hair:0,leg:0,arm:0};
+ A.forEach((a,i)=>{if((i%10)/10>=share)return;routeAt(a.r,a.s,_p);const hx=_p.dx*a.dir,hz=_p.dz*a.dir;
+  // keep to the right of the path; slow down behind someone instead of walking through them
+  const x=_p.x-hz*a.lane,z=_p.z+hx*a.lane;let blockedAhead=false;for(const dx of [-1,0,1])for(const dz of [-1,0,1])for(const o of grid.get(key(x+dx*2,z+dz*2))||[]){if(o===a)continue;const ox=o.x-x,oz=o.z-z,d=Math.hypot(ox,oz);if(d<.75&&ox*hx+oz*hz>0&&o.hx*hx+o.hz*hz>.3)blockedAhead=true;}
+  if(state.mode==='walk'&&Math.hypot(walk.x-x,walk.z-z)<1.1&&(walk.x-x)*hx+(walk.z-z)*hz>0)blockedAhead=true;
+  const v=blockedAhead?0:a.speed;a.s+=v*dt*a.dir;if(a.s<0){a.s=0;a.dir=1;}else if(a.s>a.r.len){a.s=a.r.len;a.dir=-1;}a.x=x;a.z=z;a.hx=hx;a.hz=hz;a.phase+=v*dt*4.5;
+  const sw=Math.sin(a.phase)*(v?.45:0),bob=v?Math.abs(Math.sin(a.phase))*.035:0;_M.makeRotationY(Math.atan2(-hx,-hz)).setPosition(x,bob,z);
+  const torso=a.prof?'prof':'student';P[torso].setMatrixAt(k[torso]++,_M);P.head.setMatrixAt(k.head++,_M);P.hair.setMatrixAt(k.hair++,_M);if(!a.prof)P.backpack.setMatrixAt(k.backpack++,_M);
+  for(const side of [-1,1]){_L.copy(_M).multiply(_T.makeTranslation(side*.1,HIP,0)).multiply(_R.makeRotationX(sw*side));P.leg.setMatrixAt(k.leg++,_L);
+   _L.copy(_M).multiply(_T.makeTranslation(side*.235,SHOULDER,0)).multiply(_R.makeRotationX(-sw*side*.75));P.arm.setMatrixAt(k.arm++,_L);if(a.prof&&side===1)P.briefcase.setMatrixAt(k.briefcase++,_L);}});
+ for(const [n,m] of Object.entries(P)){m.count=k[n];m.instanceMatrix.needsUpdate=true;}dirty=true;}
+const personNear=(x,z,r)=>!!people&&peopleOn()&&people.agents.some(a=>Math.hypot(a.x-x,a.z-z)<r);
 function frame(t){let dt=Math.min(.06,(t-lastTime)/1000||.016);lastTime=t;if(fly){let q=fly.duration?Math.min(1,(t-fly.start)/fly.duration):1,e=1-Math.pow(1-q,3);for(const k of Object.keys(orbit))orbit[k]=fly.from[k]+(fly.to[k]-fly.from[k])*e;if(q===1)fly=null;dirty=true;}
  if(state.mode==='walk'&&(keys.size||Math.hypot(vel.x,vel.z)>.05)){let f=(keys.has('w')||keys.has('arrowup')||keys.has('forward')?1:0)-(keys.has('s')||keys.has('arrowdown')||keys.has('back')?1:0),s=(keys.has('d')||keys.has('arrowright')||keys.has('right')?1:0)-(keys.has('a')||keys.has('arrowleft')||keys.has('left')?1:0);let norm=Math.hypot(f,s)||1,v=11*sprint()/norm,k=Math.min(1,dt*9);
   // Ease in and out instead of starting and stopping dead.
-  vel.x+=((Math.sin(walk.yaw)*f+Math.cos(walk.yaw)*s)*v-vel.x)*k;vel.z+=((-Math.cos(walk.yaw)*f+Math.sin(walk.yaw)*s)*v-vel.z)*k;if(!keys.size&&Math.hypot(vel.x,vel.z)<.3){vel.x=vel.z=0;}let nx=walk.x+vel.x*dt,nz=walk.z+vel.z*dt;if(nx>bounds[0]+5&&nx<bounds[2]-5&&!blocked(nx,walk.z,.7)&&!hitObstacle(nx,walk.z,.35))walk.x=nx;else vel.x=0;if(nz>bounds[1]+5&&nz<bounds[3]-5&&!blocked(walk.x,nz,.7)&&!hitObstacle(walk.x,nz,.35))walk.z=nz;else vel.z=0;dirty=true;}
+  vel.x+=((Math.sin(walk.yaw)*f+Math.cos(walk.yaw)*s)*v-vel.x)*k;vel.z+=((-Math.cos(walk.yaw)*f+Math.sin(walk.yaw)*s)*v-vel.z)*k;if(!keys.size&&Math.hypot(vel.x,vel.z)<.3){vel.x=vel.z=0;}let nx=walk.x+vel.x*dt,nz=walk.z+vel.z*dt;if(nx>bounds[0]+5&&nx<bounds[2]-5&&!blocked(nx,walk.z,.7)&&!hitObstacle(nx,walk.z,.35)&&!personNear(nx,walk.z,.55))walk.x=nx;else vel.x=0;if(nz>bounds[1]+5&&nz<bounds[3]-5&&!blocked(walk.x,nz,.7)&&!hitObstacle(walk.x,nz,.35)&&!personNear(walk.x,nz,.55))walk.z=nz;else vel.z=0;dirty=true;}
  if(state.mode==='walk'&&t-nearbyTimer>250){nearbyTimer=t;updateNearby();}
- if(!document.hidden)stepWeather(dt,t);
+ if(!document.hidden){stepWeather(dt,t);stepPeople(dt);}
  if(dirty&&!document.hidden){updateCamera();renderer.render(scene,camera);updateLabels();if(t-miniTimer>70){drawMini();miniTimer=t;}dirty=false;}
  requestAnimationFrame(frame);
 }
@@ -267,7 +315,7 @@ $('#layerEra').onchange=e=>{$('#eraLegend').hidden=!e.target.checked;$('#useLege
 $$('[data-view]').forEach(b=>b.onclick=()=>setMode(b.dataset.view));$('#zoomIn').onclick=()=>zoom(.8);$('#zoomOut').onclick=()=>zoom(1.25);$('#resetBtn').onclick=home;$('#brandHome').onclick=home;$('#northBtn').onclick=()=>{if(state.mode==='walk'){walk.yaw=0;dirty=true;}else go({theta:0},500);};
 $('#search').oninput=e=>{state.query=e.target.value.trim();list();};$$('[data-filter]').forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;$$('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});list();});
 $('#layersBtn').onclick=()=>{let show=$('#layersPanel').hidden;$('#layersPanel').hidden=!show;$('#layersBtn').setAttribute('aria-expanded',String(show));};$('#layerLabels').onchange=()=>dirty=true;$$('[data-season]').forEach(b=>b.onclick=()=>setSeason(b.dataset.season));
-$('#layerLamps').onchange=()=>syncDecor();$('#layerWeather').onchange=()=>syncWeather();if(reduced)$('#layerWeather').checked=false;$('#layerRoofs').onchange=e=>{if(engine)setRoofs(e.target.checked);};$('#layerAO').onchange=()=>syncDecor();$('#layerTrees').onchange=e=>{if(treeGroup)treeGroup.visible=e.target.checked;dirty=true;};$('#layerRoads').onchange=e=>{if(roadsGroup)roadsGroup.visible=e.target.checked;dirty=true;};$('#layerUse').onchange=e=>{$('#useLegend').hidden=!e.target.checked;$('#eraLegend').hidden=true;$('#layerEra').checked=false;if(engine)highlight(state.selected);};
+$('#layerLamps').onchange=()=>syncDecor();$('#layerWeather').onchange=()=>syncWeather();$('#layerPeople').onchange=()=>{dirty=true;};if(reduced)$('#layerWeather').checked=false;$('#layerRoofs').onchange=e=>{if(engine)setRoofs(e.target.checked);};$('#layerAO').onchange=()=>syncDecor();$('#layerTrees').onchange=e=>{if(treeGroup)treeGroup.visible=e.target.checked;dirty=true;};$('#layerRoads').onchange=e=>{if(roadsGroup)roadsGroup.visible=e.target.checked;dirty=true;};$('#layerUse').onchange=e=>{$('#useLegend').hidden=!e.target.checked;$('#eraLegend').hidden=true;$('#layerEra').checked=false;if(engine)highlight(state.selected);};
 $('#timeRange').oninput=e=>setLight(+e.target.value);$('#lightBtn').onclick=()=>setLight(state.time>=19?14:21);$('#sidebarToggle').onclick=()=>{let open=$('#sidebar').classList.toggle('open');$('#sidebarToggle').setAttribute('aria-expanded',String(open));syncSidebar();};
 function about(){$('#aboutDialog').showModal();}$('#aboutBtn').onclick=about;$('#scopeBtn').onclick=about;$('#closeAbout').onclick=()=>$('#aboutDialog').close();$('#aboutDialog').addEventListener('click',e=>{if(e.target===$('#aboutDialog')){let r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 $('#downloadData').onclick=()=>{let blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='princeton-osm-model-2026-10-18.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
@@ -305,6 +353,6 @@ function applyHash(){const p=new URLSearchParams(location.hash.slice(1)),y=parse
  const w=(p.get('w')||'').split(',').map(Number);if(w.length===3&&w.every(Number.isFinite)&&w[0]>bounds[0]&&w[0]<bounds[2]&&w[1]>bounds[1]&&w[1]<bounds[3]&&!blocked(w[0],w[1],.7)){if(state.mode!=='walk')setMode('walk');walk.x=w[0];walk.z=w[1];walk.yaw=w[2]*Math.PI/180;walk.pitch=.05;state.nearby=undefined;syncWalkLook();}}
 window.addEventListener('hashchange',()=>{if(engine)applyHash();});
 window.addEventListener('resize',resize);new ResizeObserver(()=>resize()).observe($('#viewport'));
-window.__atlas={state,data:D,landmarks:L,history:H,select,home,setMode,setLight,tmOpen,tmClose,applyYear,applyHash,linkFor,get camera(){return camera;},get orbit(){return orbit;},get walk(){return walk;},get renderer(){return renderer;},hitObstacle,get scene(){return scene;},windowRanges,get trees(){return treeGroup?.userData.count;},get sky(){return sky;},setSeason,get crowns(){return crownMesh;},get lamps(){return lampGroup;},get weather(){return weather;},get vel(){return vel;},get sprint(){return sprint();},walkParam,get windows(){return windows;},get edges(){return edgeLines;},decor,meshes,syncDecor,setRoofs,blocked};
+window.__atlas={state,data:D,landmarks:L,history:H,select,home,setMode,setLight,tmOpen,tmClose,applyYear,applyHash,linkFor,get camera(){return camera;},get orbit(){return orbit;},get walk(){return walk;},get renderer(){return renderer;},hitObstacle,get scene(){return scene;},windowRanges,get trees(){return treeGroup?.userData.count;},get sky(){return sky;},setSeason,get crowns(){return crownMesh;},get lamps(){return lampGroup;},get weather(){return weather;},get people(){return people;},get models(){return MODELS;},get vel(){return vel;},get sprint(){return sprint();},walkParam,get windows(){return windows;},get edges(){return edgeLines;},decor,meshes,syncDecor,setRoofs,blocked};
 try{if(!window.THREE)throw Error('THREE unavailable');init();applyHash();}catch(error){console.error('Campus model initialization failed:',error);$('#loading').hidden=true;$('#fallback').hidden=false;state.error=error.message;}
 })();

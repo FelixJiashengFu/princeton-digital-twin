@@ -176,6 +176,31 @@ def add_rect_roof(bm, plan, h, bid, layer):
             f.material_index = 0
 
 
+def add_chimney(bm, plan, h, bid, layer, outer_bl):
+    """A brick chimney on a house roof, a third of the way along the ridge and a
+    little off it, rising 0.9 m above the ridge (illustrative). Returns False if the
+    spot is not over the house's own footprint."""
+    r, rise = plan['rect'], plan['rise']
+    c, s = math.cos(r['ang']), math.sin(r['ang'])
+    u, v = r['w'] * 0.22, r['d'] * 0.18
+    x, y = r['cx'] + u * c - v * s, r['cy'] + u * s + v * c
+    if not point_in((x, y), outer_bl):
+        return False
+    half = 0.32
+    corners = [(-half, -half), (half, -half), (half, half), (-half, half)]
+    ring = lambda z: [bm.verts.new((x + a * c - b * s, y + a * s + b * c, z)) for a, b in corners]
+    lo, hi = ring(h + rise * 0.35), ring(h + rise + 0.9)
+    for vv in lo + hi:
+        vv[layer] = bid
+    for i in range(4):
+        j = (i + 1) % 4
+        f = bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+        f.material_index = 1
+    f = bm.faces.new(hi)
+    f.material_index = 0
+    return True
+
+
 def hipped_roof(b, outer_bl, holes_bl, h):
     """Straight-skeleton-like hipped roof for any footprint, courtyards included.
 
@@ -298,7 +323,7 @@ def build():
     bm = bmesh.new()
     layer = bm.verts.layers.float.new('_bid')
     stats = {'flat': 0, 'hip': 0, 'gable': 0, 'hipped': 0, 'hipped_failed_flat': 0,
-             'rect_to_contour': 0, 'lowered': len(low), 'flat_over_parts': 0}
+             'rect_to_contour': 0, 'lowered': len(low), 'flat_over_parts': 0, 'chimneys': 0}
     per_building = {}
     for index, b in enumerate(data['buildings']):
         outer_bl = oriented(b['outer'], True)
@@ -315,6 +340,8 @@ def build():
         add_body(bm, [outer_bl] + holes_bl, h, index, layer, cap=kind not in ('hipped',))
         if kind in ('hip', 'gable'):
             add_rect_roof(bm, plan, h, index, layer)
+            if b['type'] in HOUSE_TYPES and plan['rise'] > 1.5 and add_chimney(bm, plan, h, index, layer, outer_bl):
+                stats['chimneys'] += 1
             per_building[b['id']] = dict(kind=kind, rise=round(plan['rise'], 2))
         elif kind == 'hipped':
             add_triangles(bm, roof, index, layer)
