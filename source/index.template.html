@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f5f1"><meta name="description" content="探索普林斯顿校园的建筑、院落与故事。基于开放地图的三维校园数字孪生原型，含地标导览与自由漫游。">
 <title>Princeton Atlas · 普林斯顿校园数字孪生</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Princeton Atlas"><meta property="og:title" content="Princeton Atlas · 普林斯顿校园数字孪生"><meta property="og:description" content="可离线打开的普林斯顿校园 3D 探索原型：953 栋建筑、28 个地标故事、1746–2026 时光机，屋顶由 Blender 生成（示意）。"><meta property="og:url" content="https://felixjiashengfu.github.io/princeton-digital-twin/"><meta property="og:image" content="https://felixjiashengfu.github.io/princeton-digital-twin/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="普林斯顿校园三维模型首屏"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2324342e'/%3E%3Ctext x='31' y='47' font-family='Georgia,serif' font-size='42' text-anchor='middle' fill='%23f7f6f2'%3EP%3C/text%3E%3Ccircle cx='50' cy='15' r='4' fill='%23d75d26'/%3E%3C/svg%3E">
 <style>/*__CSS__*/</style>
 </head>
@@ -38,13 +39,14 @@
   <div class="mini-map"><canvas id="miniMap" width="320" height="224" aria-label="校园定位图，点击可移动视角"></canvas><span>校园定位 <span>N ↑</span></span></div>
   <div class="map-hint" id="mapHint">拖动旋转 <i>·</i> 滚轮缩放 <i>·</i> 右键拖动平移</div>
   <aside id="detail" class="detail" aria-label="选中建筑详情" hidden></aside>
-  <div id="walkControls" class="walk-controls" hidden><span>WASD / 方向键移动 · 拖动环顾 · Esc 退出</span><div><button data-move="forward" aria-label="向前移动">↑</button><button data-move="left" aria-label="向左移动">←</button><button data-move="back" aria-label="向后移动">↓</button><button data-move="right" aria-label="向右移动">→</button></div></div>
+  <div id="walkControls" class="walk-controls" hidden><span>WASD / 方向键移动 · Shift 加速 · 拖动环顾 · Esc 退出</span><div><button data-move="forward" aria-label="向前移动">↑</button><button data-move="left" aria-label="向左移动">←</button><button data-move="back" aria-label="向后移动">↓</button><button data-move="right" aria-label="向右移动">→</button><button id="walkRun" class="walk-extra" aria-pressed="false" aria-label="加速">⇧</button><button id="walkShare" class="walk-extra" aria-label="复制当前位置的链接">🔗</button></div></div>
+  <div id="nearby" class="nearby" hidden aria-live="polite"></div>
   <div id="timeMachine" class="time-machine" hidden>
    <div class="tm-head"><span class="eyebrow">TIME MACHINE · 时光机</span><button id="tmClose" aria-label="退出时光机">×</button></div>
    <div class="tm-year"><strong id="tmYear">1746</strong><span id="tmEra">殖民地时期</span></div>
    <div class="tm-track"><div id="tmTicks" class="tm-ticks" aria-hidden="true"></div><input id="tmRange" type="range" min="1746" max="2026" step="1" value="2026" aria-label="校园年份"></div>
    <div class="tm-endpoints"><span>1746 建校</span><span id="tmCount">—</span><span>2026 今日</span></div>
-   <div class="tm-controls"><button id="tmPlay" aria-label="播放校史">▶</button><div class="tm-speed" role="group" aria-label="播放速度"><button data-speed="1" aria-pressed="false">慢</button><button data-speed="2" class="active" aria-pressed="true">中</button><button data-speed="4" aria-pressed="false">快</button></div><button id="tmNow" class="tm-now">回到今日</button></div>
+   <div class="tm-controls"><button id="tmPlay" aria-label="播放校史">▶</button><div class="tm-speed" role="group" aria-label="播放速度"><button data-speed="1" aria-pressed="false">慢</button><button data-speed="2" class="active" aria-pressed="true">中</button><button data-speed="4" aria-pressed="false">快</button></div><button id="tmShare" class="tm-now" aria-label="复制这一年的链接">🔗 分享</button><button id="tmNow" class="tm-now">回到今日</button></div>
    <div id="tmStory" class="tm-story" aria-live="polite"></div>
    <p class="tm-note">年份来自普林斯顿官方设施处年表；无官方年份的建筑以半透明体量呈现，不代表其建成时间。</p>
   </div>
