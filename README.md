@@ -6,7 +6,7 @@
 
 ## 打开
 
-[下载最新 Release](https://github.com/FelixJiashengFu/princeton-digital-twin/releases/latest) · [单文件 HTML](all-in-one.html) · [验收记录](qa/REPORT.md)
+**[在线打开（GitHub Pages，无需登录）](https://felixjiashengfu.github.io/princeton-digital-twin/)** · [下载最新 Release](https://github.com/FelixJiashengFu/princeton-digital-twin/releases/latest) · [单文件 HTML](all-in-one.html) · [验收记录](qa/REPORT.md)
 
 ![校园模型预览](preview.png)
 
