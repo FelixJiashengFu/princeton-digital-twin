@@ -79,6 +79,31 @@ check(!/<script[^>]+\bsrc=/i.test(html), 'built HTML loads an external script');
 check(!/<link[^>]+href="(?!data:)/i.test(html), 'built HTML links an external resource');
 check(!/\bfetch\(|XMLHttpRequest|import\(/.test(app), 'app.js makes a network request');
 
+// Blender layer (v1.2.0): illustrative roofs and baked ground occlusion. The page
+// works without it, but when it is bundled it must agree with the dataset.
+const modelsJs = text('dist/campus-models.js');
+check(modelsJs.startsWith('window.CAMPUS_MODELS=') && modelsJs.trimEnd().endsWith(';'), 'campus-models.js wrapper changed');
+const models = JSON.parse(modelsJs.trim().slice('window.CAMPUS_MODELS='.length, -1));
+check(models.version === version, `campus-models.js was packed for v${models.version}, not v${version}: rerun node tools/pack-models.mjs`);
+check(JSON.stringify(models.bounds) === JSON.stringify(data.bounds), 'model bounds differ from campus-data bounds');
+const roofCounts = models.counts;
+check(Object.values(roofCounts).reduce((a, b) => a + b, 0) === data.buildings.length, 'roof counts do not add up to the building count');
+for (const [id, [kind, rise]] of Object.entries(models.roofs)) {
+  check(byId.has(id), `roof for a building outside the model: ${id}`);
+  check(['h', 'g', 'p'].includes(kind) && rise > 0 && rise <= 9, `implausible roof: ${id} ${kind} ${rise}`);
+}
+const glb = Buffer.from(models.buildings, 'base64');
+check(glb.toString('latin1', 0, 4) === 'glTF', 'embedded buildings model is not a GLB');
+check(digest(glb) === digest(read('dist/models/campus-buildings.glb')), 'embedded GLB differs from dist/models/campus-buildings.glb');
+const glbJson = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+check((glbJson.extensionsRequired || []).every(e => ['EXT_meshopt_compression', 'KHR_mesh_quantization'].includes(e)), 'GLB requires an extension the bundled loader cannot decode');
+check(/ODbL/.test(glbJson.asset.copyright || ''), 'GLB does not carry the OpenStreetMap / ODbL notice');
+check(models.groundAO.startsWith('data:image/webp;base64,'), 'ground occlusion is not an inline WebP');
+for (const f of ['dist/vendor/gltf-loader.min.js', 'dist/vendor/MESHOPTIMIZER-LICENSE.txt', 'dist/vendor/THREE-LICENSE.txt']) {
+  check(read(f).length > 0, `missing ${f}`);
+}
+check(html.includes('window.THREE_ADDONS') && html.includes('window.CAMPUS_MODELS='), 'built HTML does not inline the Blender layer');
+
 const readme = text('README.md');
 const counts = { buildings: data.buildings.length, roads: data.roads.length, land: data.land.length, osmTrees: data.trees.length };
 for (const [key, n] of Object.entries({ buildings: counts.buildings, roads: counts.roads, land: counts.land })) {
@@ -89,6 +114,6 @@ check(readme.includes(`${history.buildings.length} `), `README does not state th
 const heights = {};
 for (const b of data.buildings) heights[b.heightBasis] = (heights[b.heightBasis] || 0) + 1;
 
-console.log(JSON.stringify({ version, ...counts, heights, landmarks: landmarks.length, datedBuildings: history.buildings.length, milestones: history.milestones.length, eras: history.eras.length, htmlBytes: entries[0][1].length, sha256: digest(entries[0][1]) }, null, 1));
+console.log(JSON.stringify({ version, ...counts, heights, roofs: roofCounts, roofTriangles: models.triangles, landmarks: landmarks.length, datedBuildings: history.buildings.length, milestones: history.milestones.length, eras: history.eras.length, htmlBytes: entries[0][1].length, sha256: digest(entries[0][1]) }, null, 1));
 if (failures.length) { console.error(`\n${failures.length} check(s) failed:\n- ${failures.join('\n- ')}`); process.exit(1); }
 console.log('All static checks passed.');

@@ -1,3 +1,8 @@
-node_modules/
-package.json
-package-lock.json
+node_modules
+/package.json
+/package-lock.json
+tools/package-lock.json
+source/osm-raw.xml
+# Blender intermediates (uncompressed GLB, AO bake, renders): rebuild with blender/*.py
+build/
+__pycache__/

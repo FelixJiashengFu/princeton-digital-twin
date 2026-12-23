@@ -1,8 +1,8 @@
 # Princeton Atlas · 普林斯顿校园数字孪生
 
-一个可以离线打开的中文 3D 校园探索原型。模型包含主校园及部分周边街区的 **953 个建筑对象、2018 条道路/步道对象、227 个景观多边形**，并为 28 个地标提供来源可追溯的中文介绍与历史故事；**114 栋建筑带有官方落成年份**，可在「时光机」中按年份生长。
+一个可以离线打开的中文 3D 校园探索原型。模型包含主校园及部分周边街区的 **953 个建筑对象、2018 条道路/步道对象、227 个景观多边形**，并为 28 个地标提供来源可追溯的中文介绍与历史故事；**114 栋建筑带有官方落成年份**，可在「时光机」中按年份生长。v1.2.0 起，建筑换上了 **Blender 生成的示意坡屋顶**，地面带有 **Blender Cycles 烘焙的环境光遮蔽**。
 
-当前版本 **v1.1.0**（见 [`VERSION`](VERSION) 与 [更新记录](CHANGELOG.md)）。
+当前版本 **v1.2.0**（见 [`VERSION`](VERSION) 与 [更新记录](CHANGELOG.md)）。
 
 ## 打开
 
@@ -10,7 +10,7 @@
 
 ![校园模型预览](preview.png)
 
-- 从 Release 下载 `princeton-atlas-v1.1.0.html`，或下载仓库后打开根目录 `index.html` / `all-in-one.html`，用支持 WebGL 的浏览器即可运行。运行资源已全部内嵌，不需要网络；v1.1.0 已用无头 Chromium 以 `file://` 直接打开验证。
+- 下载仓库后打开根目录 `index.html` / `all-in-one.html`，用支持 WebGL 的浏览器即可运行（Release 页面提供历史版本的单文件 HTML）。运行资源已全部内嵌，不需要网络；v1.2.0 已用无头 Chromium 以 `file://` 直接打开验证。
 - `index.html`、`all-in-one.html` 和 `dist/index.html` 内容相同。重建脚本同步更新三个入口。
 - 浏览器需要支持 WebGL。无法启用 3D 时，仍可使用建筑目录阅读介绍。
 
@@ -23,7 +23,8 @@
 - 键盘：`/` 聚焦搜索，`T` 开关时光机；在 3D 画布上，方向键旋转与俯仰，Shift + 方向键平移（俯视地图中方向键直接平移），`+` / `−` 缩放；Esc 依次退出时光机、漫游、导览或关闭详情。
 - 左侧可用中英文名称搜索，最多列出 100 条并显示总数；手机使用“建筑目录”打开侧栏。
 - 导览包含 28 站（与地标库等长），可手动切换或自动播放，每站约 8.5 秒；自动播放时手动切站会重新计时。
-- 可切换地标名称、树木、步道、建筑用途配色与**建筑年代配色**（8 个时代色带）；光照时间 06:00–22:00 为演示。
+- 可切换地标名称、树木、步道、**Blender 屋顶**、**地面环境光遮蔽**、建筑用途配色与**建筑年代配色**（8 个时代色带）；光照时间 06:00–22:00 为演示。
+- 「关于模型」里可以下载 3D 建筑模型（GLB）。
 
 ## 时光机与历史数据
 
@@ -35,12 +36,46 @@
 - **诚实性规则（重要）**：官方年表只覆盖大学核心建筑，**不覆盖**全部 953 个对象。没有官方年份的建筑在时光机中以半透明体量呈现，**这不代表它建于该年之后**——只表示我们没有它的官方年份。时光机里选中一栋「未来建筑」时，详情面板会明确提示「该年尚未建成」。
 - 时光机不推断、不插值、不编造任何年份；未匹配的 839 个对象一律不参与生长动画。
 
+## Blender 屋顶与烘焙（v1.2.0）
+
+![Blender Cycles 渲染：历史核心区的示意坡屋顶](blender/preview-cycles.jpg)
+
+模型数据只有建筑平面轮廓和主体高度，**没有屋顶形状**。v1.2.0 用 Blender（官方 `bpy` 模块，Blender 5.0.1，无头运行）按平面自动生成屋顶，再烘焙地面阴影：
+
+| 屋顶形式 | 栋数 | 规则 |
+|---|---|---|
+| 四坡顶 | 412 | 平面接近矩形（填充率 ≥ 0.86、短边 4–26 m）的楼，住宅一律用四坡 |
+| 双坡（人字）顶 | 76 | 同上，且长宽比 ≥ 1.6 的非住宅 |
+| 坡屋顶 | 257 | 其余平面（含 L 形、U 形和带中庭的楼）：屋面高度 = 离最近外墙的距离 × tan 40°，最高 6.5 m，更宽的平面顶部为平台 |
+| 平顶 | 208 | 1950 年及以后落成（官方年表）、车库、商铺、雨棚、体育场、仓储等，以及面积超过 9000 m² 的楼 |
+
+- **这是示意，不是测绘**：屋顶形状、坡度和高度都是按规则推的，不代表真实屋顶。详情面板会写明「屋顶：四坡顶，高约 x m，Blender 按平面生成的示意，非实测」。
+- 墙高仍是原来的主体高度，屋顶加在上面，所以详情里的「主体高度」不变。
+- **地面环境光遮蔽**：Blender Cycles 以 12 m 遮蔽距离、64 采样烘焙到 2048 × 1680 的灰度图（约 1 m/像素），亮度下限 0.42，避免封闭中庭发黑。它只影响环境光，不是日照分析。时光机里会自动关闭，因为它对应的是今天的建筑。
+- 每栋楼仍是独立网格，点选、配色、年代图层和时光机照常工作；屋顶加载失败时自动退回原来的平顶体量。
+- 体积：网页里的建筑模型 47 292 个三角面，`EXT_meshopt_compression` + 16 位量化后 0.30 MB；地面阴影 WebP 76 KB；加上 glTF 加载器，单文件 HTML 从 1.66 MB 增加到约 2.26 MB。
+- 「图层」里可分别关闭 Blender 屋顶和地面环境光遮蔽，对比原始挤出体量。
+
+### 重建 Blender 层
+
+```sh
+uv venv -p 3.11 .venv && uv pip install -p .venv/bin/python bpy==5.0.1 shapely   # 或用本机 Blender: blender -b -P ...
+.venv/bin/python blender/build_models.py      # → build/blender/campus-raw.glb（未压缩，可直接导入 Blender）与 roofs.json
+.venv/bin/python blender/bake_ground_ao.py    # → build/blender/ground-ao.png（约 40 秒，4 核 CPU）
+.venv/bin/python blender/render_preview.py build/blender/campus-raw.glb build/blender/preview.png core   # 可选：Cycles 渲染
+(cd tools && npm install) && node tools/pack-models.mjs   # → dist/models/*.glb / *.webp 与 dist/campus-models.js
+node tools/build-loader.mjs                          # 仅在升级 three 或 meshoptimizer 时需要
+python3 source/build.py
+```
+
+`dist/` 里已提交打包好的结果，只改界面时仍然只需要 Python 3。网页内嵌和「下载 3D 建筑模型」得到的是 meshopt 压缩版，three.js、Babylon.js 等可以直接读；Blender 自带的 glTF 导入器目前读不了这个扩展，要在 Blender 里编辑请运行 `blender/build_models.py` 生成未压缩的 `campus-raw.glb`。
+
 ## 数据与精度
 
 - 地理快照：2026-10-18 从 OpenStreetMap 官方 API 获取，边界为纬度 40.3375–40.3528、经度 -74.6675–-74.6430。
 - 坐标：以 40.3469° N、74.6564° W 为原点的局部等距近似投影；x 向东、z 向南，单位米。定位点是轮廓顶点平均值，不是测量控制点。
 - 建筑轮廓和中庭来自 OSM。953 个对象均无 `height` 标签；14 个对象有 `building:levels`，用每层 3.6 m 估算；其余 939 个使用建筑类型或地标示意高度。详情显示的是**主体体量高度**，不含附加屋顶和钟楼。
-- 地面平坦化，窗户、坡屋顶、拿骚楼钟楼为程序化示意。树木含 58 个 OSM 点位及沿步道生成的补充景观，非完整树木清查。
+- 地面平坦化，窗户、坡屋顶（含 Blender 生成的屋顶）、拿骚楼钟楼为程序化示意。树木含 58 个 OSM 点位及沿步道生成的补充景观，非完整树木清查。
 - 没有接入大学 BIM、激光扫描、无人机摄影测量、实时天气、人流、能耗或任何校方传感器。
 - 边界包含周边街区，不能将 953 解读为大学建筑总数；不含全套 Graduate College、Forrestal 或 Meadows 校区。
 - 这是非官方学习与展示项目；不用于施工、测绘、可达性判断或实际步行导航。
@@ -62,9 +97,10 @@
 ```sh
 python3 source/prepare_data.py    # 仅更新地图数据时需要本地 source/osm-raw.xml
 python3 source/prepare_history.py # 由 source/history.json 生成 dist/history-data.js
-python3 source/build.py           # 以 UTF-8 / LF 写出三个相同的 HTML 入口
+python3 source/build.py           # 以 UTF-8 / LF 写出三个相同的 HTML 入口（内联 dist/ 里已打包的 Blender 层）
 node qa/check.mjs                 # 静态检查：数据完整性、地标、历史年份、入口一致、无外部资源
 node qa/verify-v2.mjs             # 无头浏览器实测（需 npm i playwright）
+node qa/verify-v3.mjs             # v1.2.0：Blender 层与时光机修复；可用 CHROMIUM_PATH 指定浏览器
 python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 ```
 
@@ -74,7 +110,9 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 
 地理数据 © OpenStreetMap contributors，受 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 约束。派生数据 `dist/campus-data.json` 及其内嵌副本同样采用 ODbL。OpenStreetMap 数据不能保证完整或当前准确。
 
-Three.js 0.160.1 使用 MIT 许可，完整许可文本位于 `dist/vendor/THREE-LICENSE.txt`。本项目的代码与地理数据库是不同作品。未使用 Princeton 官方标志；界面的 P 字样是本项目的图形设计。
+Three.js 0.160.1 使用 MIT 许可，完整许可文本位于 `dist/vendor/THREE-LICENSE.txt`；`dist/vendor/gltf-loader.min.js` 打包了 three.js 的 GLTFLoader 与 meshoptimizer 的解码器（MIT，许可文本见 `dist/vendor/MESHOPTIMIZER-LICENSE.txt`）。
+
+Blender 生成的建筑模型（`dist/models/campus-buildings.glb`、`dist/campus-models.js` 及内嵌副本）和地面阴影图由 OSM 派生，同样采用 ODbL，GLB 的 `asset.copyright` 中写明了署名。模型只用本仓库的脚本从 OSM 数据生成，没有使用任何第三方模型、纹理或图片。Blender 只是生成工具，不随项目分发。本项目的代码与地理数据库是不同作品。未使用 Princeton 官方标志；界面的 P 字样是本项目的图形设计。
 
 历史年份与建筑故事引自普林斯顿大学公开资料（Facilities 年表、Princeton Profile 里程碑、A Princeton Companion），版权归原作者所有，此处为带来源标注的引用与中文翻译。
 
