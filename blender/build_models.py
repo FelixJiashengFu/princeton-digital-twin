@@ -36,6 +36,7 @@ import bmesh
 import shapely
 from shapely import constrained_delaunay_triangles, make_valid
 from shapely.geometry import Polygon
+from shapely.strtree import STRtree
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -131,6 +132,7 @@ def add_body(bm, rings, h, bid, layer, cap=True):
     caps = [g for g in res['geom'] if isinstance(g, bmesh.types.BMFace)]
     for f in caps:
         f.material_index = 0
+        f.normal_update()  # bmesh does not compute a new face\'s normal
         if f.normal.z < 0:
             f.normal_flip()
     return caps
@@ -156,16 +158,19 @@ def add_rect_roof(bm, plan, h, bid, layer):
         bm.verts.remove(k1)
     for vs in slopes:
         f = bm.faces.new(vs)
+        f.normal_update()  # bmesh does not compute a new face\'s normal
         if f.normal.z < 0:
             f.normal_flip()
         f.material_index = 0
     for vs, outward in ends:
         f = bm.faces.new(vs)
         if plan['kind'] == 'gable':
+            f.normal_update()  # bmesh does not compute a new face\'s normal
             if f.normal.x * outward[0] + f.normal.y * outward[1] < 0:
                 f.normal_flip()
             f.material_index = 1
         else:
+            f.normal_update()  # bmesh does not compute a new face\'s normal
             if f.normal.z < 0:
                 f.normal_flip()
             f.material_index = 0
@@ -228,21 +233,82 @@ def add_triangles(bm, tris, bid, layer):
             f = bm.faces.new(vs)
         except ValueError:
             continue
+        f.normal_update()  # bmesh does not compute a new face\'s normal
         if f.normal.z < 0:
             f.normal_flip()
         f.material_index = 0
 
 
+def neighbours():
+    """Footprints in Blender coordinates and a spatial index, for the clipping rules below."""
+    polys = []
+    for b in data['buildings']:
+        outer = oriented(b['outer'], True)
+        polys.append(make_valid(Polygon(outer, [oriented(hh, False) for hh in b['holes']])))
+    return polys, STRtree(polys)
+
+
+def lowered_heights(polys, tree):
+    """OSM sometimes maps one building inside another (a canopy over a garage, a
+    building:part). When their tops are level the two caps share a plane and flicker
+    in browsers, so the smaller one is dropped 0.35 m under the larger one's top."""
+    low = {}
+    for i, a in enumerate(polys):
+        for j in tree.query(a):
+            j = int(j)
+            if j == i:
+                continue
+            bi, bj = data['buildings'][i], data['buildings'][j]
+            if abs(bi['height'] - bj['height']) >= 0.5 or a.area > polys[j].area:
+                continue
+            if a.intersection(polys[j]).area > 1.0:
+                low[i] = min(bi['height'], bj['height']) - 0.35
+    return low
+
+
+def containers(polys, tree):
+    """Buildings whose footprint holds part of another mapped building (OSM maps
+    some complexes both as a whole and by wing). A sloped roof on the whole would
+    rise through the wing, so these keep a flat top."""
+    out = set()
+    for i, a in enumerate(polys):
+        for j in tree.query(a):
+            j = int(j)
+            if j != i and polys[j].area < a.area and a.intersection(polys[j]).area > 1.0:
+                out.add(i)
+    return out
+
+
+def rect_intrudes(plan, i, polys, tree):
+    """True when a hip/gable roof on the minimum rectangle (with its eaves) would
+    reach over a neighbouring footprint; such buildings get the contour roof,
+    which stays inside their own walls."""
+    r = plan['rect']
+    c, s = math.cos(r['ang']), math.sin(r['ang'])
+    W, D = r['w'] / 2 + 0.35, r['d'] / 2 + 0.35
+    rect = Polygon([(r['cx'] + u * c - v * s, r['cy'] + u * s + v * c) for u, v in ((-W, -D), (W, -D), (W, D), (-W, D))])
+    spill = rect.difference(polys[i])
+    return any(int(j) != i and spill.intersection(polys[int(j)]).area > 0.5 for j in tree.query(spill))
+
+
 def build():
+    polys, tree = neighbours()
+    low = lowered_heights(polys, tree)
+    holds = containers(polys, tree)
     bm = bmesh.new()
     layer = bm.verts.layers.float.new('_bid')
-    stats = {'flat': 0, 'hip': 0, 'gable': 0, 'hipped': 0, 'hipped_failed_flat': 0}
+    stats = {'flat': 0, 'hip': 0, 'gable': 0, 'hipped': 0, 'hipped_failed_flat': 0,
+             'rect_to_contour': 0, 'lowered': len(low), 'flat_over_parts': 0}
     per_building = {}
     for index, b in enumerate(data['buildings']):
         outer_bl = oriented(b['outer'], True)
         holes_bl = [oriented(hh, False) for hh in b['holes']]
         plan = roof_plan(b, outer_bl)
-        h, kind = b['height'], plan['kind']
+        if index in holds and plan['kind'] != 'flat':
+            plan, stats['flat_over_parts'] = dict(kind='flat', width=plan['width']), stats['flat_over_parts'] + 1
+        if plan['kind'] in ('hip', 'gable') and rect_intrudes(plan, index, polys, tree):
+            plan, stats['rect_to_contour'] = dict(kind='hipped', width=plan['width']), stats['rect_to_contour'] + 1
+        h, kind = low.get(index, b['height']), plan['kind']
         roof = hipped_roof(b, outer_bl, holes_bl, h) if kind == 'hipped' else None
         if kind == 'hipped' and not roof:
             kind = 'hipped_failed_flat'
@@ -255,6 +321,8 @@ def build():
             per_building[b['id']] = dict(kind='hipped', rise=round(max(z for t in roof for _, _, z in t) - h, 2))
         else:
             per_building[b['id']] = dict(kind='flat')
+        if index in low:
+            per_building[b['id']]['lowered'] = round(b['height'] - h, 2)
         stats[kind] += 1
     # Weld each building's roof to its walls, then let Blender merge coplanar
     # triangles (fewer triangles in the exported GLB, identical shape).
@@ -267,6 +335,14 @@ def build():
         bmesh.ops.remove_doubles(bm, verts=verts, dist=0.01)
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts, edges=bm.edges,
                              delimit={'MATERIAL'})
+    # Triangulate here rather than in the exporter, so every roof triangle can be
+    # checked: welding and merging can leave slivers wound the wrong way.
+    bmesh.ops.dissolve_degenerate(bm, dist=0.005, edges=bm.edges)
+    bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY', ngon_method='BEAUTY')
+    for f in bm.faces:
+        f.normal_update()
+        if f.material_index == 0 and f.normal.z < 0:
+            f.normal_flip()
     return bm, stats, per_building
 
 

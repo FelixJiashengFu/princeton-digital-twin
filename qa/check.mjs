@@ -87,7 +87,8 @@ const models = JSON.parse(modelsJs.trim().slice('window.CAMPUS_MODELS='.length, 
 check(models.version === version, `campus-models.js was packed for v${models.version}, not v${version}: rerun node tools/pack-models.mjs`);
 check(JSON.stringify(models.bounds) === JSON.stringify(data.bounds), 'model bounds differ from campus-data bounds');
 const roofCounts = models.counts;
-check(Object.values(roofCounts).reduce((a, b) => a + b, 0) === data.buildings.length, 'roof counts do not add up to the building count');
+const kinds = ['flat', 'hip', 'gable', 'hipped', 'hipped_failed_flat'];  // rect_to_contour and lowered are notes, not kinds
+check(kinds.reduce((a, k) => a + (roofCounts[k] || 0), 0) === data.buildings.length, 'roof counts do not add up to the building count');
 for (const [id, [kind, rise]] of Object.entries(models.roofs)) {
   check(byId.has(id), `roof for a building outside the model: ${id}`);
   check(['h', 'g', 'p'].includes(kind) && rise > 0 && rise <= 9, `implausible roof: ${id} ${kind} ${rise}`);

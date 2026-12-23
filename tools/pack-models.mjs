@@ -52,9 +52,12 @@ writeFileSync(at('dist/models/ground-ao.webp'), ao);
 const code = { flat: 'f', hip: 'h', gable: 'g', hipped: 'p' };
 const roofs = {};
 for (const [id, r] of Object.entries(report.byBuilding)) if (r.kind !== 'flat') roofs[id] = [code[r.kind], r.rise];
+// Buildings dropped under a coplanar neighbour's top (see lowered_heights in build_models.py).
+const lowered = {};
+for (const [id, r] of Object.entries(report.byBuilding)) if (r.lowered) lowered[id] = r.lowered;
 const models = {
   version, generator: doc.getRoot().getAsset().generator, bounds: data.bounds,
-  counts: report.roofs, triangles, roofs,
+  counts: report.roofs, triangles, roofs, lowered,
   buildings: Buffer.from(glb).toString('base64'),
   groundAO: 'data:image/webp;base64,' + ao.toString('base64'),
 };
