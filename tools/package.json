@@ -1,0 +1,19 @@
+{
+  "name": "princeton-atlas-tools",
+  "private": true,
+  "description": "Build-time tools for Princeton Atlas: pack the Blender GLB for the web and bundle the glTF loader. Not needed to rebuild the HTML.",
+  "type": "module",
+  "scripts": {
+    "pack": "node pack-models.mjs",
+    "loader": "node build-loader.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.3.0",
+    "sharp": "0.35.6",
+    "three": "0.160.1"
+  }
+}

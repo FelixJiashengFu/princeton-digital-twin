@@ -5,7 +5,7 @@ const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '
 const file = pathToFileURL(root + 'index.html').href;
 // Default flags: see the note in verify-v2.mjs about the shadow shader errors
 // that the old `--use-gl=swiftshader` configuration produced.
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args: (process.env.CHROMIUM_ARGS || '').split(' ').filter(Boolean) } : {});
 
 for (const [name, w, h] of [['390', 390, 844], ['320', 320, 640]]) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });

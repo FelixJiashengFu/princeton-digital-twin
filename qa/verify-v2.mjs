@@ -10,7 +10,7 @@ const shots = root + 'qa/';
 // fails to compile the shadow depth shaders (programs: 0) and reports three
 // VALIDATE_STATUS errors that never occur when a user opens the file normally.
 // Default flags reproduce the real "double-click the file" path.
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args: (process.env.CHROMIUM_ARGS || '').split(' ').filter(Boolean) } : {});
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 const errors = [];
 page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));
