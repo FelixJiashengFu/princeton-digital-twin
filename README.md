@@ -2,7 +2,7 @@
 
 一个可以离线打开的中文 3D 校园探索原型。模型包含主校园及部分周边街区的 **953 个建筑对象、2018 条道路/步道对象、227 个景观多边形**，并为 35 个地标提供来源可追溯的中文介绍与历史故事；**114 栋建筑带有官方落成年份**，可在「时光机」中按年份生长。v1.2.0 起，建筑换上了 **Blender 生成的示意坡屋顶**，地面带有 **Blender Cycles 烘焙的环境光遮蔽**。
 
-当前版本 **v1.8.0**（见 [`VERSION`](VERSION) 与 [更新记录](CHANGELOG.md)）。
+当前版本 **v1.8.1**（见 [`VERSION`](VERSION) 与 [更新记录](CHANGELOG.md)）。
 
 ## 打开
 
@@ -10,7 +10,7 @@
 
 ![校园模型预览](preview.png)
 
-- 下载仓库后打开根目录 `index.html` / `all-in-one.html`，用支持 WebGL 的浏览器即可运行（Release 页面提供历史版本的单文件 HTML）。运行资源已全部内嵌，不需要网络；v1.8.0 已用无头 Chromium 以 `file://` 直接打开验证。
+- 下载仓库后打开根目录 `index.html` / `all-in-one.html`，用支持 WebGL 的浏览器即可运行（Release 页面提供历史版本的单文件 HTML）。运行资源已全部内嵌，不需要网络；v1.8.1 已用无头 Chromium 以 `file://` 直接打开验证。
 - `index.html`、`all-in-one.html` 和 `dist/index.html` 内容相同。重建脚本同步更新三个入口。
 - 浏览器需要支持 WebGL。无法启用 3D 时，仍可使用建筑目录阅读介绍。
 
@@ -134,7 +134,8 @@ node qa/verify-v6.mjs             # v1.5.0：季节天气、标签避让、楼�
 node qa/verify-v7.mjs             # v1.6.0：校园师生、住宅烟囱
 node qa/verify-v8.mjs             # v1.7.0：新地标、画质自适应、拍照模式
 node qa/verify-v9.mjs             # v1.8.0：车辆与长椅、时间流逝、自动漫步
-node qa/audit-clipping.mjs        # v1.5.0：穿模排查（树、路灯、窗户、屋顶、重叠楼体、地面图层、近裁剪面）
+node qa/audit-clipping.mjs        # v1.5.0：穿模排查（树、路灯、窗户、屋顶、重叠楼体、地面图层、路面层高、近裁剪面）
+node qa/compare-bends.mjs index.html /tmp/bend   # v1.8.1：最急的三处弯道截图，用来对比修改前后
 python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 ```
 
