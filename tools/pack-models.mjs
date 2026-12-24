@@ -44,6 +44,15 @@ mkdirSync(at('dist/models'), { recursive: true });
 const glb = await io.writeBinary(doc);
 writeFileSync(at('dist/models/campus-buildings.glb'), glb);
 
+// Cars, bicycles and benches (blender/build_vehicles.py).
+const vehicles = await io.read(at('build/blender/campus-vehicles.glb').pathname);
+vehicles.getRoot().getAsset().generator = `Blender ${report.blender} (blender/build_vehicles.py) + glTF-Transform`;
+await vehicles.transform(dedup(), prune());
+vehicles.createExtension(EXTMeshoptCompression).setRequired(true)
+  .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
+const vehiclesGlb = await io.writeBinary(vehicles);
+writeFileSync(at('dist/models/campus-vehicles.glb'), vehiclesGlb);
+
 // Tree crowns (blender/build_trees.py): three shapes the page instances.
 const trees = await io.read(at('build/blender/campus-trees.glb').pathname);
 trees.getRoot().getAsset().generator = `Blender ${report.blender} (blender/build_trees.py) + glTF-Transform`;
@@ -79,8 +88,9 @@ const models = {
   buildings: Buffer.from(glb).toString('base64'),
   people: Buffer.from(peopleGlb).toString('base64'),
   trees: Buffer.from(treesGlb).toString('base64'),
+  vehicles: Buffer.from(vehiclesGlb).toString('base64'),
   groundAO: 'data:image/webp;base64,' + ao.toString('base64'),
 };
 writeFileSync(at('dist/campus-models.js'), 'window.CAMPUS_MODELS=' + JSON.stringify(models) + ';\n');
-console.log(JSON.stringify({ glbBytes: glb.byteLength, peopleBytes: peopleGlb.byteLength, treesBytes: treesGlb.byteLength, aoBytes: ao.length, triangles, roofs: report.roofs,
+console.log(JSON.stringify({ glbBytes: glb.byteLength, peopleBytes: peopleGlb.byteLength, treesBytes: treesGlb.byteLength, vehiclesBytes: vehiclesGlb.byteLength, aoBytes: ao.length, triangles, roofs: report.roofs,
   jsBytes: readFileSync(at('dist/campus-models.js')).length }));
