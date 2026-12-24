@@ -71,3 +71,7 @@
 .photo-bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;z-index:30}
 .photo-bar button{padding:10px 16px;border-radius:999px;border:1px solid #dadfd2;background:#fcfcf5f0;font:inherit;font-size:13px;box-shadow:0 4px 16px #25382320}
 .photo-bar #photoSave{background:var(--orange);color:#fff;border-color:var(--orange)}
+.time-play{width:30px;height:30px;border-radius:50%;border:1px solid #dadfd2;background:#fffefa;font-size:11px;margin-right:8px;flex:none;align-self:center;color:var(--ink)}
+.time-play[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#fff}
+.walk-controls .walk-auto{width:auto!important;padding:0 10px;font-size:12px}
+.walk-controls .walk-auto.active{background:var(--orange);color:#fff;border-color:var(--orange)}
