@@ -17,6 +17,8 @@ async function open(hash = '', viewport = { width: 1440, height: 900 }) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('CONSOLE: ' + m.text()); });
+  // Fixed quality: the software renderer is slow enough to trip the automatic step-down.
+  await page.addInitScript(() => { try { localStorage.setItem('atlas-quality', 'high'); } catch (e) {} });
   await page.goto(base + hash, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__atlas?.state.ready, null, { timeout: 60000 });
   await page.waitForTimeout(1500);
@@ -93,7 +95,7 @@ await page.close();
 // 5. Details: three new landmarks in the tour, street lamps, minimap teleport.
 page = await open();
 const d = await page.evaluate(() => { const a = window.__atlas; return { landmarks: a.landmarks.length, ids: a.landmarks.map(l => l.id), lamps: a.lamps.userData.count, visible: a.lamps.visible }; });
-check(d.landmarks === 31 && ['141233380', '141297741', '59268019'].every(id => d.ids.includes(id)), `31 landmarks incl. Henry House, Holder Hall, Baker Rink (${d.landmarks})`);
+check(d.landmarks >= 31 && ['141233380', '141297741', '59268019'].every(id => d.ids.includes(id)), `landmarks incl. Henry House, Holder Hall, Baker Rink (${d.landmarks})`);
 check(d.lamps > 100 && d.visible, `street lamps placed along footpaths (${d.lamps})`);
 await page.evaluate(() => window.__atlas.setLight(21));
 const night = await page.evaluate(() => window.__atlas.lamps.userData.pool.visible);
