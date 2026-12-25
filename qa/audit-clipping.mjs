@@ -58,6 +58,9 @@ const r = await page.evaluate(() => {
   // flat ground layers that share a height and overlap in plan
   const flats = []; A.scene?.traverse?.(o => { if (o.isMesh && o.geometry.type === 'ShapeGeometry') flats.push(o); });
   out.flatLayers = flats.length; out.flatHeights = [...new Set(flats.map(o => o.position.y.toFixed(3)))].length;
+  // road strips: car roads, service roads and footpaths each sit at their own height (no fighting where they overlap)
+  let roadYs = new Set(); A.scene?.traverse?.(o => { if (o.isMesh && o.material?.vertexColors && o.geometry.attributes.color && !o.isInstancedMesh) { const p = o.geometry.attributes.position; let flat = true; for (let i = 0; i < p.count && flat; i += 97) flat = p.getY(i) < .3; if (flat) for (let i = 0; i < p.count; i += 7) roadYs.add(p.getY(i).toFixed(3)); } });
+  out.roadHeights = roadYs.size;
   out.near = A.camera.near; out.far = A.camera.far;
   return { out, ex };
 });
@@ -69,6 +72,7 @@ const bad = Object.entries(LIMITS).filter(([k, n]) => (r.out[k] || 0) > n);
 // near plane must follow the orbit distance (depth precision on phones and tablets).
 if (r.out.flatHeights < 5) bad.push(['flatHeights']);
 if (r.out.near < 1) bad.push(['near']);
+if (r.out.roadHeights < 3) bad.push(['roadHeights']);
 if (errors.length) console.log('page errors:', errors);
 await browser.close();
 console.log(bad.length ? '✗ ' + bad.map(([k]) => k).join(', ') : '✓ no clipping found');

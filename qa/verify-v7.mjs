@@ -74,7 +74,7 @@ page = await open('#w=-204,-256,218');
 const at = await page.evaluate(() => { const a = window.__atlas.people.agents.filter(a => a.x)[5]; return [a.x - a.hx * 6 + a.hz * 1.5, a.z - a.hz * 6 - a.hx * 1.5, Math.atan2(a.hx, -a.hz) * 180 / Math.PI]; });
 await page.close();
 page = await open(`#w=${at[0].toFixed(1)},${at[1].toFixed(1)},${at[2].toFixed(0)}`);
-await page.screenshot({ path: shots + 'v7-walk.png' });
+await page.screenshot({ path: shots + 'v7-walk.png', timeout: 90000 }); // software rendering in walk mode can take ~30 s a frame
 await page.close();
 
 check(errors.length === 0, `no console errors or page exceptions (${errors.length})`);
