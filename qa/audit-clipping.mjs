@@ -61,6 +61,12 @@ const r = await page.evaluate(() => {
   // road strips: car roads, service roads and footpaths each sit at their own height (no fighting where they overlap)
   let roadYs = new Set(); A.scene?.traverse?.(o => { if (o.isMesh && o.material?.vertexColors && o.geometry.attributes.color && !o.isInstancedMesh) { const p = o.geometry.attributes.position; let flat = true; for (let i = 0; i < p.count && flat; i += 97) flat = p.getY(i) < .3; if (flat) for (let i = 0; i < p.count; i += 7) roadYs.add(p.getY(i).toFixed(3)); } });
   out.roadHeights = roadYs.size;
+  // small islands between streets are painted as road: nothing should stand on them
+  const isl = A.roadIslands || []; out.roadIslands = isl.length; out.onIsland = 0;
+  const inIsl = (x, z) => isl.some(P => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; });
+  for (const crowns of A.crownMeshes ? Object.values(A.crownMeshes) : [A.crowns]) for (let i = 0; i < crowns.count; i++) { crowns.getMatrixAt(i, m); pos.setFromMatrixPosition(m); if (inIsl(pos.x, pos.z)) { out.onIsland++; note('onIsland', 'tree' + i); } }
+  for (const b of A.traffic?.benches || []) if (inIsl(b.x, b.z)) { out.onIsland++; note('onIsland', 'bench'); }
+  if (post) for (let i = 0; i < post.count; i++) { post.getMatrixAt(i, m); pos.setFromMatrixPosition(m); if (inIsl(pos.x, pos.z)) { out.onIsland++; note('onIsland', 'lamp' + i); } }
   out.near = A.camera.near; out.far = A.camera.far;
   return { out, ex };
 });
@@ -73,6 +79,7 @@ const bad = Object.entries(LIMITS).filter(([k, n]) => (r.out[k] || 0) > n);
 if (r.out.flatHeights < 5) bad.push(['flatHeights']);
 if (r.out.near < 1) bad.push(['near']);
 if (r.out.roadHeights < 3) bad.push(['roadHeights']);
+if (r.out.roadIslands < 10 || r.out.onIsland) bad.push(['roadIslands']);
 if (errors.length) console.log('page errors:', errors);
 await browser.close();
 console.log(bad.length ? '✗ ' + bad.map(([k]) => k).join(', ') : '✓ no clipping found');
