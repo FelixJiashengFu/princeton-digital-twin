@@ -1,7 +1,7 @@
 // Static release checks for Princeton Atlas. Run from the repository root:
 //   node qa/check.mjs
 // Needs only Node 18+; it does not start a browser or a server.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 
@@ -72,6 +72,25 @@ const entries = ['index.html', 'all-in-one.html', 'dist/index.html'].map(p => [p
 const digest = b => createHash('sha256').update(b).digest('hex');
 check(entries.every(([, b]) => digest(b) === digest(entries[0][1])), 'the three HTML entry points are not identical');
 const html = entries[0][1].toString('utf8');
+const sourceText=p=>text(p).replaceAll('\r\n','\n');
+const detailFiles=readdirSync(new URL('../source/detail/',import.meta.url)).filter(p=>p.endsWith('.js')).sort();
+const detail=detailFiles.map(n=>sourceText('source/detail/'+n)).join('\n');
+const controller=sourceText('source/rooms.js');
+new vm.Script(`(()=>{'use strict';\n${detail}\n})()`,{filename:'source/detail/'});
+new vm.Script(sourceText('source/app.js').replace('/* room controller */',()=>controller),{filename:'Princeton Atlas app'});
+check(html.includes(detail)&&html.includes(controller),'rebuilt HTML is missing scene or controller changes');
+for(const p of ['source/rooms.css','source/campus.css','source/rooms.html','source/catalog.html']){
+  check(html.includes(sourceText(p)),'stale UI resource: '+p);
+}
+check(!/\bfetch\(|XMLHttpRequest|import\(/.test(detail+controller),'offline scenes must not make network requests');
+const roomInfo=vm.runInNewContext(sourceText('source/detail/catalog.js')+'\nroomInfo');
+const rooms=data.buildings.map(roomInfo).filter(Boolean);
+const featured=rooms.filter(r=>r.featured);
+check(rooms.length===899&&new Set(rooms.map(r=>r.type)).size===21,'review scene coverage and update documented totals');
+check(landmarks.every(l=>featured.some(r=>r.id===l.id))&&featured.length===landmarks.length,'landmark without an interior');
+const pictures=readdirSync(new URL('../source/previews/',import.meta.url)).filter(n=>n.endsWith('.webp'));
+check(pictures.length===6&&pictures.every(p=>html.includes(read('source/previews/'+p).toString('base64'))),'missing room thumbnails');
+console.log('Room coverage:',rooms.length,'buildings,',featured.length,'landmarks,',pictures.length,'embedded previews');
 check(!html.includes('\r\n'), 'built HTML has CRLF line endings');
 check(!/\/\*__|__VERSION__/.test(html), 'an unreplaced build marker remains');
 check(html.includes(`v${version}`), 'built HTML does not show the version');
