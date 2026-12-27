@@ -11,10 +11,39 @@ const detail=fs.readdirSync(new URL('source/detail/',root)).filter(p=>p.endsWith
 const {roomInfo,createInterior,walkRoute}=vm.runInContext("(()=>{'use strict';\n"+detail+'\nreturn {roomInfo,createInterior,walkRoute};})()',sandbox);
 const landmarks=new Map(JSON.parse(read('source/landmarks.json')).map(l=>[l.id,l]));
 const buildings=JSON.parse(read('dist/campus-data.json')).buildings;
+const focus=process.argv.find(p=>p.startsWith('--focus='))?.slice(8).split(',');
 const types={},failures=[],started=Date.now();
+let galleryRooms=0,sightlines=0;
+// An unobstructed position may still be facing a pillar. Include the
+// centre and four off-axis samples at each featured observation point.
+function checkSightlines(room,check){
+  const {THREE}=sandbox;
+  const probe=new THREE.Raycaster();
+  probe.near=.016;probe.far=.65;
+  room.root.updateMatrixWorld(true);
+  for(let level=0;level<=room.galleries.length;level++){
+    room.changeLevel(level);
+    for(let n=0;n<room.stops.length;n++){
+      room.visit(n);room.view(1.6);
+      const label=room.stops[n].label;
+      let near=0;
+      for(const [x,y] of [[0,0],[-.45,-.35],[.45,.35],[.45,-.35],[-.45,.35]]){
+        probe.setFromCamera(new THREE.Vector2(x,y),room.camera);
+        const hit=probe.intersectObject(room.root,true).find(t=>t.object.visible&&!t.object.material.transparent);
+        if(!hit)continue;
+        near++;
+        check(x!==0&&hit.distance>=.31,'obstructed '+level+' '+label+' '+hit.object.material.name);
+      }
+      check(near<=2,'view too close to geometry '+label);
+      sightlines++;
+    }
+  }
+  room.changeLevel(0);
+}
 let count=0,featured=0,points=0,passed=0,peak=0,decks=0;
 for(const b of buildings){
   const lm=landmarks.get(b.id),profile=roomInfo(b);
+  if(focus&&!focus.includes(profile?.study?.room))continue;
   const check=(ok,message)=>{if(!ok)failures.push([b.id,b.name,profile?.type,message]);};
   if(lm)check(profile?.featured,'missing landmark scene');
   if(!profile)continue;
@@ -24,6 +53,10 @@ for(const b of buildings){
   let room;
   try{
     room=createInterior(b,lm,'summer');
+    room.view(1.6);
+    check(Number.isFinite(room.floor)&&Math.abs(room.camera.position.y-room.floor-1.61)<.001,'camera eye level');
+    if(room.galleries.length)galleryRooms++;
+    if(lm)checkSightlines(room,check);
     check(room.stops.length===5,'missing stops');
     check(new Set(room.stops.map(p=>p.label)).size===5,'duplicate stop label');
     const info=room.info;
@@ -56,9 +89,19 @@ for(const b of buildings){
     check(room.annex&&room.atExit&&room.free(room.pose.x,room.pose.z),'passage or exit blocked');
     for(let j=1;j<=room.galleries.length;j++){
       check(room.changeLevel(j),'failed to switch floors');decks++;
-      check(!room.free(0,0),'upper walkway should not extend across an open void');
+      const voidPoint=room.deck.voidPoint||[0,0];
+      check(!room.free(...voidPoint),'upper walkway should not extend across an open void');
+      // Check the actual rendered support as well as the walkable-zone model.
+      const ray=new sandbox.THREE.Raycaster(undefined,new sandbox.THREE.Vector3(0,-1,0),.001,.274);
+      room.root.updateMatrixWorld(true);
+      const onDeck=(x,z)=>{
+        ray.ray.origin.set(x,room.floor+.137,z);
+        return ray.intersectObject(room.root,true).some(hit=>!hit.object.material.transparent);
+      };
+      check(!onDeck(...voidPoint),'upper well contains stray geometry');
       for(const p of room.stops) {
         points++;room.visit(0);
+        check(onDeck(p.x,p.z),'no rendered floor at '+j+' '+p.label);
         const route=walkRoute(room,p.x,p.z);
         if(!route.length){check(false,'unreachable upper stop '+j+' '+p.label);continue;}
         for(const [x,z]of route)room.move(x-room.pose.x,z-room.pose.z);
@@ -70,8 +113,9 @@ for(const b of buildings){
   }catch(e){check(false,e.stack);}
   finally{room?.dispose();}
 }
-if(featured!==landmarks.size)failures.push(['landmarks',featured]);
-console.log({count,featured,types,decks,points,passed,peak,failures:failures.length,elapsed:Math.round((Date.now()-started)/1000)});
+if(focus&&count!==focus.length)failures.push(['focus, missing study',count,focus.length]);
+if(!focus&&featured!==landmarks.size)failures.push(['landmarks',featured]);
+console.log({count,featured,types,galleryRooms,decks,points,passed,sightlines,peak,failures:failures.length,elapsed:Math.round((Date.now()-started)/1000)});
 if(failures.length){
   console.log(JSON.stringify(failures.slice(0,30),null,1));
   if(process.env.ROOM_REPORT)fs.writeFileSync(process.env.ROOM_REPORT,JSON.stringify(failures));

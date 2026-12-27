@@ -3,7 +3,9 @@
 function walkRoute(room,tx,tz) {
   if(!room.free(tx,tz))return [];
   const {pose,info}=room;
-  const delta=room.deck?.loop ? .154 : .287;
+  // A narrow balcony still needs at least one grid point through its
+  // thinnest walkable strip after the avatar's safety margin is subtracted.
+  const delta=room.deck?.loop ? .154:room.deck?.zones.some(s=>Math.min(s[2],s[3])<.962) ? .119:.287;
   const cols=Math.ceil(info.w/delta),rows=Math.ceil((info.d+info.ad)/delta);
   const x0=-info.w/2,z0=-info.d/2;
   const at=i=>[x0+(i%cols+.5)*delta,z0+(Math.floor(i/cols)+.5)*delta];
@@ -96,9 +98,11 @@ function renderRoom(room,renderer,aspect,section,quality) {
   const sun=scene.children.find(o=>o.isDirectionalLight&&o.castShadow);
   if(sun.shadow.mapSize.x!==level){
     sun.shadow.map?.dispose();sun.shadow.map=null;
-    sun.shadow.mapSize.set(level,level);
+    sun.shadow.mapSize.set(level,level);sun.shadow.needsUpdate=true;
   }
-  if(!section){room.view(aspect);renderer.render(scene,camera);return;}
+  sun.shadow.autoUpdate=false;
+  if(!section){room.view(aspect);room.mirrors.render(scene,camera,renderer,quality);renderer.render(scene,camera);return;}
+  room.mirrors.render(scene,camera,renderer,'saver');
   const old=renderer.clippingPlanes,background=scene.background;
   try {
     const {w,d,ad}=info;
@@ -110,7 +114,7 @@ function renderRoom(room,renderer,aspect,section,quality) {
     const cx=Math.sin(t)*Math.sin(phi),cz=Math.cos(t)*Math.sin(phi);
     camera.position.set(cx*radius,Math.cos(phi)*radius+focusY,ad/2+cz*radius);
     camera.lookAt(0,focusY,ad/2);
-    camera.fov=46;camera.far=Math.max(125,radius*2.3);camera.aspect=aspect;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    camera.zoom=1;camera.fov=46;camera.far=Math.max(125,radius*2.3);camera.aspect=aspect;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     renderer.clippingPlanes=[new THREE.Plane(vec(0,-1,0),room.floor+2.288)];
     scene.background=atlasColor(0x303d39);
     renderer.render(scene,camera);
@@ -119,6 +123,12 @@ function renderRoom(room,renderer,aspect,section,quality) {
 function floorHit(room,canvas,x,y){
   const rect=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2),room.camera);
-  const v=ray.ray.intersectPlane(new THREE.Plane(vec(0,1,0),-room.floor),vec(0,0,0));
-  return v?[v.x,v.z]:null;
+  const target=new THREE.Plane(vec(0,1,0),-room.floor),v=vec(0,0,0);
+  for(let i=0;i<6;i++){
+    if(!ray.ray.intersectPlane(target,v))return null;
+    const y=room.elevation(v.x,v.z);
+    if(Math.abs(y-v.y)<.006)break;
+    target.constant=-y;
+  }
+  return [v.x,v.z];
 }

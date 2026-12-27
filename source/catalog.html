@@ -3,6 +3,12 @@
   <h2 id="roomCatalogTitle">走进校园建筑</h2>
   <p class="catalog-caption" id="roomCatalogCount"></p>
   <div class="room-highlights" id="roomHighlights"></div>
-  <label class="search"><span aria-hidden="true">⌕</span><input id="roomSearch" type="search" placeholder="搜索室内空间、建筑中英文名或地图 ID" aria-label="搜索室内空间"></label>
+  <label class="search"><span aria-hidden="true">⌕</span><input id="roomSearch" type="search" placeholder="搜索建筑、房间或细节，如「彩窗」「天窗」" aria-label="搜索室内空间"></label>
+  <div id="studyFilter" role="group" aria-label="筛选建模参考">
+    <button type="button" data-basis="all" aria-pressed="true">全部</button>
+    <button type="button" data-basis="interior" aria-pressed="false">室内实拍</button>
+    <button type="button" data-basis="historic" aria-pressed="false">历史资料</button>
+    <button type="button" data-basis="generic" aria-pressed="false">通用空间</button>
+  </div>
   <div class="catalog-results"><div class="catalog-count" id="roomMatches" role="status"></div><div id="roomList"></div></div>
 </dialog>

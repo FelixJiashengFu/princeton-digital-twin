@@ -18,6 +18,13 @@ float atlasSeam(vec2 p,float thickness){
   return max(d.x,d.y);
 }`;
 function localShader(mat,key,code,uniforms={},header='') {
+  const ext={
+    wallDetail:mat.userData.finish==='brick'||mat.userData.finish==='shop'?['brick',2.19,1.47,.025]:
+      ['gothic','stone','rustic','chapel'].includes(mat.userData.finish)?['ashlar',2.75,1.22,.04]:['plaster',2.84,.91,.011],
+    greenLandscape:['grass',3.11,1.12,.021],arcadeStone:['sandstone',3.23,1.63,.039],
+    pavedStreet:['chalk',3.53,.44,.011],barkCanopy:['leather',1.64,.65,.01]
+  };
+  if(ext[key])mat.userData.scan=ext[key];
   mat.customProgramCacheKey=()=>key;
   mat.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,uniforms);
@@ -39,6 +46,7 @@ function localShader(mat,key,code,uniforms={},header='') {
         vec2 surf=abs(face.y)>.68?wp.xz:vec2(dot(wp.xz,normalize(vec2(face.z,-face.x)+vec2(1e-6))),wp.y);
         `+code);
   };
+  if(mat.isMeshStandardMaterial)scannedSurface(mat);
 }
 function roomFinishes(info,light) {
   const {w,d,h,bays,type}=info;
@@ -66,6 +74,7 @@ function roomFinishes(info,light) {
   const plaster=`diffuseColor.rgb*=.92+.05*atlasNoise(surf*2.8)+.05*atlasNoise(surf*32.);`;
   const floor=type==='rink'?`diffuseColor.rgb*=.94+.06*atlasNoise(surf*vec2(26.,3.));`:stoneFloor?stone:plank;
   const patterns={floor,wood:oak,oak,stone:limestone,marble,wall:type==='chapel'?limestone:plaster,shell:plaster,
+    terrazzo:stone,rug:'diffuseColor.rgb*=.84+.32*atlasNoise(surf*90.);',
     fabric:'diffuseColor.rgb*=.88+.20*atlasNoise(surf*122.);',lining:oak,roof:plaster};
   const lightFalloff=`
     float dx=abs(wp.x);
@@ -74,8 +83,12 @@ function roomFinishes(info,light) {
     float occ=mix(.60,1.,smoothstep(0.,.95,wp.y))*mix(.79,1.,smoothstep(0.,.84,edge));
     float distToLamp=length(vec2(wp.x,mod(wp.z+uBay*.5,uBay)-uBay*.5));
     float pools=exp(-distToLamp*distToLamp*.101);
-    vec3 warm=vec3(1.,.66,.32)*(.22+.57*(1.-uDay))*(.21+pools);
-    diffuseColor.rgb*=(occ*(vec3(.94,.96,.99)+warm));
+    vec3 warm=vec3(1.,.66,.32)*(.093+.62*(1.-uDay))*(.21+pools);
+    vec2 uvContact=vec2(wp.x*.5/uSize.x+.5,1.-(wp.z+uSize.y)/(uSize.y+uAnnex.y));
+    float contact=texture2D(uContact,uvContact).r;
+    float weight=(1.-smoothstep(.02,.95,wp.y))*mix(.43,1.,step(.62,face.y));
+    occ*=mix(1.,contact,weight);
+    diffuseColor.rgb*=(occ*(vec3(.961,.978,1.)+warm));
   `;
   const shaft=`
     float castDir=sign(uSlope+.0001);
@@ -89,12 +102,17 @@ function roomFinishes(info,light) {
     vec3 tint=`+(type==='chapel'||type==='rotunda'?`mix(vec3(.20,.47,1.),vec3(1.,.20,.08),atlasRand(floor(vec2(windowZ*6.,reach*1.5))))`:`vec3(1.,.84,.60)`)+`;
     if(abs(wp.z)<uSize.y&&wp.y<.08)diffuseColor.rgb*=1.+uDay*lightPatch*tint*1.32;
   `;
-  const uniforms={uSize:{value:vec(w/2,d/2,h)},uBay:{value:d/bays},uAnnex:{value:new THREE.Vector2(info.aw/2,d/2+info.ad)},uDay:light.day,uSlope:light.slope};
+  const uniforms={uContact:light.contact,uSize:{value:vec(w/2,d/2,h)},uBay:{value:d/bays},uAnnex:{value:new THREE.Vector2(info.aw/2,d/2+info.ad)},uDay:light.day,uSlope:light.slope};
   return (mat,key)=>{
-    if(!mat.isMeshStandardMaterial||(!patterns[key]&&!['solid','metal'].includes(key))) return;
+    if(!mat.isMeshStandardMaterial)return;
+    const scan=interiorScan(info,key);
+    if(scan)mat.userData.scan=scan;
+    if(!scan&&!patterns[key]&&!['solid','metal','terrazzo'].includes(key))return;
+    if(['parquet','boards','walnut','paleOak','marble'].includes(key))mat.roughness=.42;
+    if(key==='terrazzo')mat.roughness=.45;
     if(key==='floor')mat.roughness=type==='rink'?.28:.56;
-    localShader(mat,'inner/'+type+'/'+key,(patterns[key]||'')+lightFalloff+(key==='floor'?shaft:''),uniforms,
-      'uniform vec3 uSize; uniform vec2 uAnnex; uniform float uDay,uBay,uSlope;');
+    localShader(mat,'inner/'+type+'/'+key,(patterns[key]||'')+lightFalloff+(['floor','parquet','boards','rug','terrazzo'].includes(key)?shaft:''),uniforms,
+      'uniform sampler2D uContact; uniform vec3 uSize; uniform vec2 uAnnex; uniform float uDay,uBay,uSlope;');
   };
 }
 function roundPath(g,x,y,r) {g.beginPath();g.arc(x,y,r,0,TAU);}
@@ -146,37 +164,5 @@ function glassMap(seed,rose=false) {
       g.strokeStyle='#1f2236';g.lineWidth=16;g.strokeRect(5,5,w-10,h-10);
     }
     for(let i=0;i<16000;i++){g.fillStyle=rand()<.5?'#fefcbe32':'#251b481d';g.fillRect(rand()*w,rand()*h,rand()*6,rand()*6);}
-  });
-}
-// Painted, backlit courtyard views, drawn at run time; no photography or network assets.
-function gardenMap(seed,season) {
-  const rand=randomFor(seed);
-  return canvasMap(512,768,(g,w,h)=>{
-    const sky=g.createLinearGradient(0,0,0,h);
-    sky.addColorStop(0,'#91c8ee');sky.addColorStop(.58,'#f5f8e9');sky.addColorStop(1,'#cbe0a6');
-    g.fillStyle=sky;g.fillRect(0,0,w,h);
-    for(let i=0;i<24;i++){
-      g.fillStyle='#fffff52d';g.beginPath();g.ellipse(rand()*w,rand()*420,35+rand()*95,rand()*20,0,0,TAU);g.fill();
-    }
-    for(let i=0;i<3;i++){
-      const y=410+rand()*152;
-      g.fillStyle='#d9c5ac';g.fillRect(i*210-40,y,230,330);
-      g.fillStyle='#7d8991';g.beginPath();g.moveTo(i*210-67,y);g.lineTo(i*210+55,y-90);g.lineTo(i*210+205,y);g.fill();
-      for(let j=0;j<4;j++)for(let r=0;r<4;r++){
-        g.fillStyle='#8d9999';g.fillRect(i*210-14+j*51,y+20+51*r,19,30);
-      }
-    }
-    const pal={winter:['#d7e0e4','#eef3f6','#b5cece'],spring:['#ffd5e1','#fff3f1','#b8d67b'],autumn:['#ae5637','#eb9c45','#e7ca67'],summer:['#609552','#88ad59','#c2d97f']}[season];
-    for(let j=0;j<6;j++){
-      const x=rand()*w,y=305+rand()*310;
-      g.fillStyle='#817160';g.fillRect(x-7,y,16,h-y);
-      for(let i=0;i<310;i++){
-        const a=TAU*rand(),r=Math.sqrt(rand())*112;
-        g.fillStyle=pal[Math.floor(rand()*3)];g.globalAlpha=.25+rand()*.7;
-        roundPath(g,x+Math.cos(a)*r,y+Math.sin(a)*r*1.4,rand()*19+2);g.fill();
-      }
-      g.globalAlpha=1;
-    }
-    g.fillStyle='#fff5d328';g.fillRect(0,0,w,h);
   });
 }

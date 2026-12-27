@@ -59,8 +59,33 @@ function makeKit(root,options={}) {
     if(!batch){batch={geo,mat:finish(material),items:[],key:material};batches.set(id,batch);}
     batch.items.push([matrix,c]);total++;
   }
+  function gableFront(x,y,z,w,h,d,c,key){
+    const geo=geometry('pediment',()=>{
+      const sh=new THREE.Shape();
+      sh.moveTo(-.5,0);sh.lineTo(0,1);sh.lineTo(.5,0);sh.closePath();
+      return new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});
+    });
+    put('pediment',geo,key,c,transform(x,y,z-d,w,h,d));
+  }
   function box(x,y,z,w,h,d,c,k='solid',ry=0,rx=0,rz=0){
     put('box',geometry('box',()=>new THREE.BoxGeometry()),k,c,transform(x,y,z,w,h,d,ry,rx,rz));
+  }
+  // Smoothed, bevelled corners for seat cushions and solid timber edges.
+  function rounded(x,y,z,w,h,d,c,k='fabric',radius=.17,ry=0,rx=0,rz=0){
+    const id='round'+radius;
+    const geo=geometry(id,()=>{
+      const g=new THREE.BoxGeometry(1,1,1,3,3,3),a=g.attributes.position,n=g.attributes.normal;
+      const delta=vec(0,0,0),outer=vec(0,0,0);
+      for(let i=0;i<a.count;i++){
+        outer.fromBufferAttribute(a,i);
+        for(const t of ['x','y','z'])if(Math.abs(outer[t])<.45)outer[t]=Math.sign(outer[t])*(.5-radius);
+        delta.copy(outer).clampScalar(radius-.5,.5-radius);
+        outer.sub(delta).normalize();n.setXYZ(i,outer.x,outer.y,outer.z);
+        delta.addScaledVector(outer,radius);a.setXYZ(i,delta.x,delta.y,delta.z);
+      }
+      return g;
+    });
+    put(id,geo,k,c,transform(x,y,z,w,h,d,ry,rx,rz));
   }
   function cyl(x,y,z,rt,rb,h,c,k='solid',n=12,ry=0,rx=0,rz=0) {
     const ratio=+(rt/rb).toFixed(3),id='cyl'+n+'/'+ratio;
@@ -116,7 +141,7 @@ function makeKit(root,options={}) {
         m.setMatrixAt(i,items[i][0]);m.setColorAt(i,color.set(items[i][1]));
       }
       m.receiveShadow=!mat.isMeshBasicMaterial;
-      m.castShadow=(options.cast??true)&&!mat.transparent&&!mat.isMeshBasicMaterial&&!['shell','floor','lining','roof','wall'].includes(key);
+      m.castShadow=(options.cast??true)&&!mat.transparent&&!mat.isMeshBasicMaterial&&!['shell','floor','lining','roof','wall','terrazzo','parquet','boards','rug','chalk'].includes(key);
       if(mat.transparent)m.renderOrder=key.startsWith('shadow')?1:2;
       m.computeBoundingSphere();root.add(m);
     }
@@ -132,7 +157,7 @@ function makeKit(root,options={}) {
     root.removeFromParent();root.clear();
     geos.clear();mats.clear();owned.clear();textures.clear();batches.clear();
   }
-  return {root,at,box,cyl,orb,ring,beam,curve,plane,textured,define,finish,raw,shadow,flush,dispose,mats};
+  return {root,at,box,gableFront,rounded,cyl,orb,ring,beam,curve,plane,textured,define,finish,raw,shadow,flush,dispose,mats};
 }
 // Pointed (two-centre) or round arch in the local XY plane.
 function archPoints(x,y,z,r,h,pointed=true,n=20){

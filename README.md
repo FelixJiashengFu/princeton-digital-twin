@@ -2,45 +2,54 @@
 
 **[打开校园](https://felixjiashengfu.github.io/princeton-digital-twin/) · [走进大学礼拜堂](https://felixjiashengfu.github.io/princeton-digital-twin/#i=27341319) · [去化学楼连桥](https://felixjiashengfu.github.io/princeton-digital-twin/#i=59268697&floor=1) · [图书馆高廊](https://felixjiashengfu.github.io/princeton-digital-twin/#i=27341305&floor=1)**
 
-v2.0.0 把校园沙盘延伸到了室内。可以从布莱尔拱门穿过校园，进入拿骚楼议事厅，或者站在弗里克化学楼的连桥上观察悬挂的 C₆₀。整个体验打包在约 3.12 MB 的单个 HTML 文件中，支持鼠标、键盘和触摸。
+v2.1.0 为 35 处地标分别建模。每处均参考了室内照片，含历史影像和局部特写。走到拿骚楼议事厅的长桌前，可以看到高窗映在桌面上。登上弗里克化学实验室的高层连桥，可以从上方观察白色悬挂装置、咖啡区与玻璃楼梯。
+
+**[查阅 35 处地标的照片出处和模型视角](PHOTO-STUDIES.md)**　每条记录都说明了能从资料中确认的特征和需要推演的部分。打开地标后选择「实景资料」，即可定位参考视角、查看原文或下载 GLB。
 
 ![大学礼拜堂中殿的实际浏览器画面](qa/v2-chapel.jpg)
 
-**模型边界**　地图包含 953 个建筑对象、2018 条道路及步道对象、227 个景观多边形，范围覆盖主校园和部分周边街区。35 个地标有中文介绍与历史故事，114 个建筑对象有匹配的校方落成年份。室内是根据建筑主题和用途创作的空间练习。模型没有使用真实房间平面、测绘、BIM 或开放状态数据。
+**模型边界**　地图包含 953 个建筑对象、2018 条道路及步道对象、227 个景观多边形，范围覆盖主校园和部分周边街区。35 个地标有中文介绍与历史故事，114 个建筑对象有匹配的校方落成年份。室内模型根据照片、历史图像和建筑用途创作。尺寸、房间之间的连接、外部窗景和不可见区域均为推演。亨利故居研讨室参考了局部实拍和文字记录，科学史展品为创作。没有接入测绘、BIM 或开放状态数据。
 
 ## 快速开始
 
-- 在线打开后，点顶部的「室内漫游」。可按中英文名称、空间名称或地图 ID 搜索。也可以点地图上的建筑，在详情里选「进入室内」或「从这里开始漫游」。
+- 在线打开后，点顶部的「室内漫游」。可按中英文名称、空间名称、地图 ID 或「窗格」「管风琴」等细节搜索，也可按室内实拍、历史资料或通用空间筛选。也可以点地图上的建筑，在详情里选「进入室内」或「从这里开始漫游」。
 - 离线使用时下载 [all-in-one.html](https://raw.githubusercontent.com/FelixJiashengFu/princeton-digital-twin/main/all-in-one.html)，保留 HTML 扩展名并用支持 WebGL 的浏览器打开。脚本、模型、贴图和目录预览均在文件内。资料链接需要联网。
 - `index.html`、`all-in-one.html`、`dist/index.html` 由同一构建脚本生成，字节相同。WebGL 不可用时可继续查阅建筑目录。[版本记录](CHANGELOG.md) · [验收记录](qa/REPORT.md)
 
 ## 室内漫游
 
-899 个建筑对象可以打开示意室内。其中 35 个地标按主题布置，另外 864 个按建筑类型、面积和固定随机种子生成。共用 21 类空间，建筑之间会复用房间布局和家具。另 54 个对象保留为室外体量，包括屋棚、储罐、车库、工地以及部分面积很小的对象。
+899 个建筑对象可以打开示意室内。其中 35 处地标各有专门的几何构造与观察点。另有 864 处按建筑类型、面积和固定随机种子生成。底层有 21 类空间，陈设会复用。另 54 个对象保留为室外体量，包括屋棚、储罐、车库、工地以及部分面积很小的对象。
 
 | 场景 | 适合观察的细节 |
 | --- | --- |
-| [拿骚楼](https://felixjiashengfu.github.io/princeton-digital-twin/#i=27341267) | 从浅色纪念门厅穿过拱门，进入相向木席和吊灯围合的议事厅。[校方建筑介绍](https://princetoniana.princeton.edu/campus/nassau-hall) |
+| [拿骚楼](https://felixjiashengfu.github.io/princeton-digital-twin/#i=27341267) | 观察中央长桌、相向木席、双层吊灯和白色拱顶。[校方建筑介绍](https://princetoniana.princeton.edu/campus/nassau-hall) |
 | [大学礼拜堂](https://felixjiashengfu.github.io/princeton-digital-twin/#i=27341319&floor=1) | 从楼廊俯看中殿的交叉肋拱、管风琴音管、木长椅和原创彩窗。[校方导览](https://chapel.princeton.edu/chapel/chapel/tour-chapel) |
-| [钱塞勒·格林楼](https://felixjiashengfu.github.io/princeton-digital-twin/#i=141230075) | 八角环廊、放射状木构架和彩玻天窗。[修缮资料](https://pr.princeton.edu/home/04/0206_green/hmcap.html) |
-| [费尔斯通图书馆](https://felixjiashengfu.github.io/princeton-digital-twin/#i=27341305&t=20) | 夜间灯光下的书架、书梯、台灯和阅读长桌。[图书馆改造资料](https://library.princeton.edu/about/library-news/2018/transforming-princeton-icon-firestone-library-renovation-project) |
-| [弗里克化学实验室](https://felixjiashengfu.github.io/princeton-digital-twin/#i=59268697&floor=1) | 玻璃顶和两层连桥参考了[化学系对中庭的介绍](https://chemistry.princeton.edu/research-facilites/frick-chemistry-laboratory/)。C₆₀ 装置为本项目创作，包含 60 个顶点和 90 条边。 |
+| [钱塞勒·格林楼](https://felixjiashengfu.github.io/princeton-digital-twin/#i=141230075) | 深浅相间的拼木地板、八角铁花环廊、木构架与扇形彩窗。[修缮资料](https://pr.princeton.edu/home/04/0206_green/hmcap.html) |
+| [费尔斯通图书馆](https://felixjiashengfu.github.io/princeton-digital-twin/#i=27341305&t=20) | 双层书墙、方格天花、圆盘吊灯与木质阅读长桌。[图书馆改造资料](https://library.princeton.edu/about/library-news/2018/transforming-princeton-icon-firestone-library-renovation-project) |
+| [弗里克化学实验室](https://felixjiashengfu.github.io/princeton-digital-twin/#i=59268697&floor=1) | 玻璃顶和两层连桥参考了[化学系对中庭的介绍](https://chemistry.princeton.edu/research-facilites/frick-chemistry-laboratory/)。按 2 可查看相邻教学展示间的 C₆₀ 模型，包含 60 个顶点和 90 条边。该展品为项目创作。 |
 | [大学艺术博物馆](https://felixjiashengfu.github.io/princeton-digital-twin/#i=r19423335) | 九组采光体量、原创几何画与金属装置。[建筑背景](https://artmuseum.princeton.edu/visit/new-museum/project-fact-sheet) |
 
 | 费尔斯通图书馆 · 高廊 | 弗里克化学实验室 · 连桥 |
 | --- | --- |
 | ![阅览高廊](qa/v2-firestone.jpg) | ![化学中庭](qa/v2-frick.jpg) |
 
-- **步行与换层**　WASD 或方向键移动，按 Shift 加速。拖动画面环顾，或用 J / L 转向、I / K 抬头和低头。手机用左下摇杆。点地面会沿可行走区域绕开家具，点小平面图可传送。30 个场景含 40 段额外楼廊、环廊或连桥，用层位按钮或 F 切换，层间采用跳转。
-- **观察点与剖视**　每个层位有五个观察点，按 1–5 直达。按 V 或点击「剖视」查看布置，拖动旋转，滚轮或双指缩放，点击空地回到第一人称。室内共有 4,695 个预设观察点。
-- **离开与分享**　「返回校园」恢复室外视角。也可以走到附属空间的门口，按 E 离开。Esc 先退出拍照、介绍或剖视，再返回校园。链接按钮保存当前建筑、层位、视点、时间和季节。向别人分享时请用在线页面的链接。
-- **导出模型**　打开室内右上「介绍 → 下载室内模型 · GLB」。每个文件带主厅、附属空间、可用的楼廊和一台 Visitor 相机，可导入 Blender。坐标系以各房间为原点，单位为米。导出保留几何、顶点色和嵌入纹理，自定义着色、动态光照、阴影、碰撞和交互没有写入文件。校园「关于模型」中的 GLB 仍是全校建筑体量与屋顶。
+- **步行与换层**　WASD 或方向键移动，按 Shift 加速。拖动画面环顾，或用 J / L 转向、I / K 抬头和低头。手机用左下摇杆。点地面会沿可行走区域绕开家具，点小平面图可传送。另有 39 段可游览的楼廊、环廊或连桥，用层位按钮或 F 切换，层间采用跳转。
+- **观察点与剖视**　每个层位有五个观察点，按 1–5 直达。按 V 或点击「剖视」查看布置，拖动旋转，滚轮或双指缩放，点击空地回到第一人称。室内共有 4,690 个预设观察点。步行时可用滚轮或双指捏合改变倍率，按 0 还原。六处阶梯式场地的视高会随着地面起伏变化。
+- **离开与分享**　「返回校园」恢复室外视角。也可以走到附属空间的门口，按 E 离开。Esc 先退出拍照、介绍或剖视，再返回校园。链接按钮保存当前建筑、层位、视点、倍率、时间和季节。向别人分享时请用在线页面的链接。
+- **导出模型**　打开室内右上「实景资料」或「介绍」，选择「下载室内模型 · GLB」。每个文件带主厅、附属空间、可用的楼廊和一台 Visitor 相机，可导入 Blender。坐标系以各房间为原点，单位为米。导出保留几何、顶点色和嵌入纹理，扫描材质以压缩颜色图和投影 UV 导出。自定义着色、实时反射、动态光照、阴影、碰撞和交互没有写入文件。校园「关于模型」中的 GLB 仍是全校建筑体量与屋顶。
+
+## 影像与材质
+
+- 详见 [照片与材质索引](PHOTO-STUDIES.md)。外部照片仅用于研究，手册和站内的三维预览均由浏览器渲染。原照片保留在各自的来源网站。
+- 木材、拼花地板、砖墙、石材、草地和其他表面使用 12 张 [Poly Haven CC0 材质](source/finishes/credits.json)。拿骚楼等场景的画框插入了 12 幅 AI 生成的虚构学者油画。彩窗、镶嵌纹样与雕塑采用原创图案或几何造型。
+- 「高」画质下，部分房间会渲染镜面、玻璃和抛光桌面的实时反射。「均衡」保留较低分辨率的水平反射，「省电」关闭反射。完整单文件约 6.9 MB，运行无需联网。
+- 地标主厅与附属空间组合属于游览设计。时光机只作用于室外历史图层。选择历史照片参考的室内不会改变校园地图上的年代。
 
 ## 室外变化
 
 ![校园沙盘](preview.png)
 
-- 新增石材、砖缝、板墙、金属幕墙、窗棂和窗帘。927 个对象合计 57,913 个示意窗洞，899 处示意入口与室内目录关联。拿骚楼的铜色穹顶、四个钟面和风向标参考[普林斯顿的修缮报道](https://www.princeton.edu/news/2019/01/17/look-renovated-cupola-and-roof-crown-princetons-nassau-hall)，钟面跟着光照时间转动。
+- 新增石材、砖缝、板墙、金属幕墙、窗棂和窗帘。927 个对象合计 57,830 个示意窗洞，899 处示意入口与室内目录关联。拿骚楼的铜色穹顶、四个钟面和风向标参考[普林斯顿的修缮报道](https://www.princeton.edu/news/2019/01/17/look-renovated-cupola-and-roof-crown-princetons-nassau-hall)，钟面跟着光照时间转动。
 - 选择布莱尔楼、1879 楼、东派恩楼或霍尔德楼，可沿五段示意拱廊穿行。东派恩楼保留内院与东西两侧入口。通道根据地图步道与轮廓的交线切入墙体，门洞尺寸和装饰由程序设计。
 - 草坪与步道有近景纹理，场景含 2,200 棵树，其中 58 处来自地图点位，另有 1,422 处示意花境。门灯、步道灯、星空和窗户夜间随时间亮起。「图层 → 建筑与街景细节」可以开关近景装饰。
 - 程序仅创建当前房间，退出即释放其几何与纹理。室外按视野裁减提交给 WebGL 的模型实例和道路三角面，近景构件按街区加载。低性能设备可使用「均衡」或「省电」。
@@ -59,7 +68,7 @@ v2.0.0 把校园沙盘延伸到了室内。可以从布莱尔拱门穿过校园�
 - 键盘：`/` 聚焦搜索，`T` 开关时光机；在 3D 画布上，方向键旋转与俯仰，Shift + 方向键平移（俯视地图中方向键直接平移），`+` / `−` 缩放；Esc 依次退出时光机、漫游、导览或关闭详情。
 - 左侧可用中英文名称搜索，最多列出 100 条并显示总数；手机使用“建筑目录”打开侧栏。
 - 导览包含 35 站（与地标库等长），可手动切换或自动播放，每站约 8.5 秒；自动播放时手动切站会重新计时。
-- **配色与四季**：建筑按类型上色（学院区暖色石材与蓝灰石板屋顶、商铺红砖、住宅彩色外墙与红褐屋顶、1950 年后的建筑浅色混凝土与玻璃），草地、步道、水面和天空也更鲜明。「图层」顶部可切换春夏秋冬：春天有樱花色的树，秋天红黄树叶，冬天屋顶和草地积雪；冬天还会下雪，秋天飘落叶，春天飘花瓣（「季节天气」可关，系统开启「减少动态效果」时默认关闭）。楼体有加深的墙基和檐口下的亮带。这些颜色都是示意，OSM 没有外墙和屋顶颜色；只有约瑟夫·亨利故居按资料用了红砖色。
+- **配色与四季**：建筑按类型上色（学院区暖色石材与蓝灰石板屋顶、商铺红砖、住宅彩色外墙与红褐屋顶、1950 年后的建筑浅色混凝土与玻璃），草地、步道、水面和天空也更鲜明。「图层」顶部可切换春夏秋冬：春天有樱花色的树，秋天红黄树叶，冬天屋顶和草地积雪；冬天还会下雪，秋天飘落叶，春天飘花瓣（「季节天气」可关，系统开启「减少动态效果」时默认关闭）。楼体有加深的墙基和檐口下的亮带。OSM 快照没有建筑颜色信息。部分地标结合照片校色，例如约瑟夫·亨利故居的浅黄立面和黑色百叶窗可对照[普林斯顿招生博客](https://admission.princeton.edu/blogs/scoop-getting-scoop-0)。
 - **校园师生**：330 个 Blender 低多边形人物（260 名学生背书包，70 位教授穿长外套、提公文包）沿可用的步道走动，靠右行，摆臂迈步，走在别人后面会放慢，尽量避开楼、树干、灯杆和其他角色；漫游时也挡路。夜里只有三成的人在外面。拉近（距离约 480 米以内）或漫游时才显示，时光机里隐藏。人物都是示意的普通角色，不对应任何真实的人。
 - **住宅烟囱**：Blender 给 312 栋坡顶住宅加了示意烟囱。
 - **车辆与长椅**：Blender 做的低多边形轿车、自行车和长椅。64 辆车在校园周边的主路和住宅街上靠右行驶，到路口接到相连的街道上，跟车时减速，漫游时会在你面前停下；30 辆自行车在自行车道和步道上骑，给行人让路；273 张长椅放在步道旁、背对路灯一侧、朝向步道，漫游时会挡住你。傍晚车灯亮起，夜里更亮，尾灯是红的。车流是示意，不是交通数据；「图层」里「车辆与长椅」可关，时光机里隐藏。
@@ -83,6 +92,7 @@ v2.0.0 把校园沙盘延伸到了室内。可以从布莱尔拱门穿过校园�
 | `i` | 加载一处示意室内，传入地图建筑 ID | `#i=27341319` |
 | `floor` | 室内层位索引，从 0 起，建筑之间不同 | `#i=59268697&floor=2` |
 | `p` | 室内米制坐标 x,z 和水平、俯仰角度，超出通行区则回到默认视点 | `#i=27341319&p=0,8,0,14` |
+| `zoom` | 室内镜头倍率，范围 0.8 到 3，默认 1 | `#i=27341267&zoom=1.35` |
 | `t` | 室内光照时间，6 至 22 | `#i=27341305&t=20` |
 | `cut` | 室内剖视的旋转角、俯角（弧度）和相对距离 | `#i=27341305&cut=-0.4,0.6,1` |
 | `b` | 选中一栋楼（OSM 建筑 ID，见详情面板里的原始记录链接） | `#b=27341267`（拿骚楼） |
@@ -119,7 +129,7 @@ v2.0.0 把校园沙盘延伸到了室内。可以从布莱尔拱门穿过校园�
 - 墙高仍是原来的主体高度，屋顶加在上面，所以详情里的「主体高度」不变。
 - **地面环境光遮蔽**：Blender Cycles 以 12 m 遮蔽距离、64 采样烘焙到 2048 × 1680 的灰度图（约 1 m/像素），亮度下限 0.42，避免封闭中庭发黑。它只影响环境光，不是日照分析。时光机里会自动关闭，因为它对应的是今天的建筑。
 - 每栋楼仍是独立网格，点选、配色、年代图层和时光机照常工作；屋顶加载失败时自动退回原来的平顶体量。
-- 校园建筑 GLB 含 50,334 个三角面，使用 `EXT_meshopt_compression` 和 16 位量化。v2.0.0 的拱廊、门窗和部分地标屋面由浏览器程序补充，不包含在原校园 GLB 中。
+- 校园建筑 GLB 含 50,334 个三角面，使用 `EXT_meshopt_compression` 和 16 位量化。当前版本的拱廊、门窗和部分地标屋面由浏览器程序补充，不包含在原校园 GLB 中。
 - 「图层」里可分别关闭 Blender 屋顶和地面环境光遮蔽，对比原始挤出体量。
 
 ### 重建 Blender 层
@@ -164,6 +174,8 @@ python3 source/build.py
 室内目录和场景参数在 `source/detail/catalog.js`，通用建模、材质、空间、碰撞和导出代码在 `source/detail/`。相邻的 `source/rooms.js`、`source/rooms.html`、`source/catalog.html` 和 `source/rooms.css` 控制交互。`source/campus.css` 调整室外界面。构建脚本按文件名排列并内联模块，入口仍可直接双击。
 
 - 编辑窗洞、石材和门廊可从 `facades.js`、`exterior.js` 和 `arcades.js` 开始。时间轴仍采用原始年代数据。
+- `00-survey.js` 按地图 ID 记录参考来源、资料范围、近似尺寸和推荐视点。`view` 的两个数分别是层位和观察点的零起始索引。具体布置在 `study-*.js` 和 `period.js` 中。更改布置时也要对照 [参考索引](PHOTO-STUDIES.md)，更新入口缩略图并复测通行。
+- `finishes.js` 对室内外表面进行米制投影。`contact.js` 在载入房间时绘制地面接触阴影。`reflections.js` 根据镜面方向创建反射视角。建筑细部还包括 `quadrangles.js` 的拱门和窗饰、`stonework.js` 的门廊与山墙、`envelopes.js` 的立面及植物。
 - `inside.js` 创建局部坐标系，`galleries.js` 说明楼廊与连桥的活动范围，`navigation.js` 共用这些边界做路径搜索与剖视拾取。
 - `export.js` 合并实例、烘焙变换、嵌入图像和相机，导出无需 meshopt 解码器的室内 GLB。
 
@@ -186,6 +198,7 @@ node qa/verify-v9.mjs             # v1.8.0：车辆与长椅、时间流逝、�
 node qa/verify-v10.mjs            # v1.9.0：路面标线、天空渐变、云、远景草地
 node qa/check-rooms.mjs           # 所有建筑的房间生成、碰撞、通行与观察点，可选 --quick
 node qa/verify-v11.mjs            # 室内、拱廊、GLB 屋面、分享、照片、手机布局与触控
+node qa/verify-v12.mjs            # 逐馆资料与参考视角、入口预览、倍率、阶梯高度、反射和触屏
 node qa/export-rooms.mjs build/rooms  # 批量导出并验证 35 个地标的室内 GLB
 node qa/render-previews.mjs       # 重新渲染预览图，默认保存在 build/previews/
 node qa/audit-clipping.mjs        # v1.5.0：穿模排查（树、路灯、窗户、屋顶、重叠楼体、地面图层、路面层高、路口小岛、近裁剪面）
@@ -195,7 +208,7 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 
 `dist/campus-data.json` 与 `dist/history-data.js` 是派生数据。`source/osm-raw.xml` 为原始快照，留在本地，不上传到源代码仓库；其他开发者可直接使用已派生的数据重建 HTML。
 
-浏览器脚本沿用 Playwright 和 Chromium，可通过 `CHROMIUM_PATH` 和 `CHROMIUM_ARGS` 指定本机浏览器。验收脚本 `verify-v11.mjs` 可使用 `ATLAS_URL` 验证线上版本或 `ATLAS_SHOTS` 输出截图。要更新内嵌预览，先把渲染出的六个 WebP 放入 `source/previews/` 再运行构建脚本。
+浏览器脚本沿用 Playwright 和 Chromium，可通过 `CHROMIUM_PATH` 和 `CHROMIUM_ARGS` 指定本机浏览器。验收脚本 `verify-v11.mjs` 与 `verify-v12.mjs` 可使用 `ATLAS_URL` 验证线上版本或 `ATLAS_SHOTS` 输出截图。要更新内嵌预览，先把渲染出的 35 个 WebP 放入 `source/previews/` 再运行构建脚本。
 
 ## 署名与许可
 
@@ -203,7 +216,9 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 
 Three.js 0.160.1 使用 MIT 许可，完整许可文本位于 `dist/vendor/THREE-LICENSE.txt`；`dist/vendor/gltf-loader.min.js` 打包了 three.js 的 GLTFLoader 与 meshoptimizer 的解码器（MIT，许可文本见 `dist/vendor/MESHOPTIMIZER-LICENSE.txt`）。
 
-Blender 生成的建筑模型（`dist/models/campus-buildings.glb`、`dist/campus-models.js` 及内嵌副本）和地面阴影图由 OSM 派生，同样采用 ODbL，GLB 的 `asset.copyright` 中写明了署名。模型只用本仓库的脚本从 OSM 数据生成，没有使用任何第三方模型、纹理或图片。Blender 只是生成工具，不随项目分发。本项目的代码与地理数据库是不同作品。未使用 Princeton 官方标志；界面的 P 字样是本项目的图形设计。
+Blender 生成的建筑模型（`dist/models/campus-buildings.glb`、`dist/campus-models.js` 及内嵌副本）和地面阴影图由 OSM 派生，同样采用 ODbL。GLB 的 `asset.copyright` 中写明了署名。Blender 用于生成模型，不随项目分发。本项目的代码与地理数据库是不同作品。界面的 P 字样为项目自制图形。
+
+浏览器中的场景与室内 GLB 另使用了 [Poly Haven 的 CC0 材质](https://polyhaven.com/license)。作者、原始页面和使用方式见[材质索引](PHOTO-STUDIES.md#材质与装饰画)。校方与其他拍摄者的原始建筑照片没有随网页、手册或室内模型分发。虚构人物装饰画由 AI 生成。
 
 历史年份与建筑故事引自普林斯顿大学公开资料（Facilities 年表、Princeton Profile 里程碑、A Princeton Companion），版权归原作者所有，此处为带来源标注的引用与中文翻译。
 

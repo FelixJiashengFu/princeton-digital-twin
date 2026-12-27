@@ -34,7 +34,16 @@ const saturation = page => page.evaluate(() => {
 let page = await open();
 const pal = await page.evaluate(() => { const a = window.__atlas, cols = new Set(); for (const m of a.meshes.values()) cols.add(m.userData.colors[1]); return { distinctWalls: cols.size, henry: a.meshes.get('141233380').userData.colors[1].toString(16), season: a.state.season }; });
 check(pal.distinctWalls >= 15, `buildings use a varied palette (${pal.distinctWalls} wall colours)`);
-check(pal.henry === 'a4523c', 'Henry House is red brick');
+// v2.1 corrects the old assumed red brick after checking the light yellow
+// cladding and two sash levels in the Princeton Admission photograph.
+// https://admission.princeton.edu/blogs/scoop-getting-scoop-0
+check(pal.henry === 'e1bd71', 'Joseph Henry House has the photographed yellow finish');
+const house = await page.evaluate(() => {
+  const s=window.__atlas.exterior.specs.get('141233380');
+  return {family:s.family,rows:s.rows,upper:s.entry.panes.filter(p=>p.floor===1).length};
+});
+check(house.family==='siding' && house.rows===2 && house.upper===5,
+  'Henry House has two levels, with five windows above the portico '+JSON.stringify(house));
 check(pal.season === 'summer', 'default season is summer');
 const satSummer = await saturation(page);
 await page.screenshot({ path: shots + 'v5-summer.png' });

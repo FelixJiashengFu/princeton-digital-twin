@@ -83,13 +83,31 @@ for(const p of ['source/rooms.css','source/campus.css','source/rooms.html','sour
   check(html.includes(sourceText(p)),'stale UI resource: '+p);
 }
 check(!/\bfetch\(|XMLHttpRequest|import\(/.test(detail+controller),'offline scenes must not make network requests');
-const roomInfo=vm.runInNewContext(sourceText('source/detail/catalog.js')+'\nroomInfo');
+const roomInfo=vm.runInNewContext(sourceText('source/detail/00-survey.js')+'\n'+sourceText('source/detail/catalog.js')+'\nroomInfo');
 const rooms=data.buildings.map(roomInfo).filter(Boolean);
 const featured=rooms.filter(r=>r.featured);
 check(rooms.length===899&&new Set(rooms.map(r=>r.type)).size===21,'review scene coverage and update documented totals');
 check(landmarks.every(l=>featured.some(r=>r.id===l.id))&&featured.length===landmarks.length,'landmark without an interior');
 const pictures=readdirSync(new URL('../source/previews/',import.meta.url)).filter(n=>n.endsWith('.webp'));
-check(pictures.length===6&&pictures.every(p=>html.includes(read('source/previews/'+p).toString('base64'))),'missing room thumbnails');
+check(pictures.length===featured.length&&featured.every(r=>pictures.includes(r.id+'.webp'))&&pictures.every(p=>html.includes(read('source/previews/'+p).toString('base64'))),'missing room thumbnails');
+check(featured.every(s=>s.study?.room&&s.study.refs.every(([author,url])=>author&&url.startsWith('https://'))),'missing study or reference');
+check(featured.filter(r=>r.study.scope.includes('室内')).length===35,'review photo coverage');
+check(new Set(featured.map(r=>r.study.room)).size===35,'expected distinct architectural profiles');
+const photoIndex=text('PHOTO-STUDIES.md');
+for(const {id,study} of featured){
+  check(photoIndex.includes('#i='+id+'&p=')&&photoIndex.includes(study.note),'missing or outdated study in index '+id);
+  for(const [,url] of study.refs){
+    const destination=url.replaceAll(' ','%20').replaceAll('(','%28').replaceAll(')','%29');
+    check(photoIndex.includes(']('+destination+')'),'missing study citation '+url);
+  }
+}
+const finishes=JSON.parse(text('source/finishes/credits.json'));
+check(Object.keys(finishes).length===12,'check material inventory');
+for(const item of Object.values(finishes)){
+  check(item.rights==='CC0 1.0'&&item.authors.length&&photoIndex.includes(item.source),'check attribution for '+item.file);
+  check(html.includes(read('source/finishes/'+item.file).toString('base64')),'missing surface '+item.file);
+}
+check(html.includes(read('source/finishes/oils.webp').toString('base64')),'missing decorative art');
 console.log('Room coverage:',rooms.length,'buildings,',featured.length,'landmarks,',pictures.length,'embedded previews');
 check(!html.includes('\r\n'), 'built HTML has CRLF line endings');
 check(!/\/\*__|__VERSION__/.test(html), 'an unreplaced build marker remains');

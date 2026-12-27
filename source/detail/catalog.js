@@ -103,13 +103,15 @@ function roomInfo(b) {
   if(!b) return null;
   const feature=FEATURES[b.id], type=feature?.[0]||genericRoom(b);
   if(!type) return null;
-  const [width,depth,height,bays,main,annex]=ROOM_TYPES[type],seed=seedFor(b.id);
+  const study=typeof FIELD_STUDIES==='undefined'?null:FIELD_STUDIES[b.id];
+  const [width,depth,height,bays]=study?.size||ROOM_TYPES[type],seed=seedFor(b.id);
+  const [,,,,main,annex]=ROOM_TYPES[type];
   // Rooms are independent vignettes, with furniture at human scale. Generic scenes adapt to footprint area.
   const scale=feature ? 1 : Math.max(.83,Math.min(1.18,Math.sqrt(b.area/(width*depth*1.65))));
   const w=width*scale, d=depth*scale;
   const modern=['chemistry','science','gallery','modernLibrary','gym','lobby','cafe','shop'].includes(type)||['40718016','140418364'].includes(b.id);
   const h=height*Math.max(.93,scale);
-  return {id:b.id,type,seed,w,d,h,bays,modern,featured:!!feature,main:feature?.[1]||main,annex:feature?.[2]||annex,
-    note:feature?.[3]||'沿通道走到相邻空间。布局与陈设按建筑类型生成，仅供体验。',reference:REFERENCES[feature?.[4]],
+  return {id:b.id,type,seed,w,d,h,bays,modern:study?.modern??modern,study,featured:!!feature,main:study?.label||feature?.[1]||main,annex:study?.annex||feature?.[2]||annex,
+    note:study?.note||feature?.[3]||'沿通道走到相邻空间。布局与陈设按建筑类型生成，仅供体验。',reference:REFERENCES[feature?.[4]],
     aw:Math.min(11.8,w*.89),ad:Math.min(8,Math.max(4.8,d*.32)),ah:Math.min(5.4,h-.18),door:Math.min(4,w*.39)};
 }

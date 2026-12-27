@@ -91,14 +91,12 @@ function entranceSurrounds(k,spec) {
           box(radius*s,2.723,.327+j*.088,.211,5.216,.325,stone);
         }
       }
-      for(const y of [1.074,12.49,13.054,24.983,26.417]){
-        if(y>2)box(0,y,.182,9.958,.217,.433,lightStone);
-      }
+      for(const y of [10.949,11.447,25.775,26.417])box(0,y,.182,9.958,.217,.433,lightStone);
       for(let i=-4;i<=4;i++){
         const x=i*.999;
-        box(x,13.928,.165,.722,1.175,.146,0x756952);
-        box(x,13.852,.295,.293,.848,.171,stone);
-        curve(archPoints(x,14.537,.292,.366,.422,true,8),.086,lightStone);
+        box(x,12.018,.165,.722,1.175,.146,0x756952);
+        box(x,11.942,.295,.293,.848,.171,stone);
+        curve(archPoints(x,12.627,.292,.366,.422,true,8),.086,lightStone);
       }
       ring(0,7.471,.326,1.264,.153,stone);
       cyl(0,7.471,.329,1.182,1.182,.09,0x3c4744,'solid',20,0,HALF);
@@ -112,22 +110,17 @@ function entranceSurrounds(k,spec) {
       box(0,29.779,.072,2.11,.233,.287,lightStone);
     });
   }
-  if(b.id==='40718016'||b.id==='r19423335'||spec.family==='glass'){
-    const spacing=b.id==='40718016'?4.146:b.id==='r19423335'?5.3:3.673;
+  if(spec.family==='glass'){
+    const spacing=3.673;
     for(const e of allSides)if(e.len>11&&e.outer){
       const n=Math.round(e.len/spacing);
       at(e.x,0,e.z,e.angle,()=>{
         for(let j=0;j<=n;j++){
           const x=e.len*(j/n-.5);
           if(e===entry&&Math.abs(x)<2.22)continue;
-          if(b.id==='40718016'){
-            cyl(x,h*.491,.542,.434,.511,h*.986,0xddd4c6,'solid',10);
-            cyl(x,h-.976,.542,.849,.435,1.863,0xddd4c6,'solid',10);
-          }else{
-            box(x,h*.494,.294,.155,h,.62,b.id==='r19423335'?0x84776a:0x9eabad);
-          }
+          box(x,h*.494,.294,.155,h,.62,0x9eabad);
         }
-        if(spec.family==='glass')for(let v=1;v<spec.rows;v++){
+        for(let v=1;v<spec.rows;v++){
           const y=v*h/spec.rows;
           box(0,y,.423,e.len,.094,.711,0x748387);
         }

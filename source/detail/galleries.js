@@ -53,17 +53,19 @@ function upperGalleries(ctx) {
       const z=d*(j?.339:-.27),y=h*(j?.675:.345)+.172;
       const bay=d/info.bays;
       add(j?'高层连桥':'中层连桥',y,[[shore,0,1.771,d-.92],[-shore,0,1.771,d-.92],[0,z,w-.918,1.763]],[
-        ['桥心',0,z,0,h*.461,-.277],['西廊',-shore,-d/2+1.5*bay,0,h*.432,-.28],
+        ['桥心',0,z+(info.study?(j?-.548:.548):0),0,h*(info.study?.room==='frick'?.404:.461),-.277],['西廊',-shore,-d/2+1.5*bay,0,h*.432,-.28],
         ['东廊',shore,d/2-1.5*bay,0,h*.436,-.281],['俯瞰',-2.375,z,.051,0,0],['采光顶',shore,-d/2+2.5*bay,-1,h,3.613]
       ]);
+      // The suspended centre exhibit can intersect the gallery plane.
+      upper.at(-1).voidPoint=[w*.193,0];
     }
   }
   if(type==='rotunda'){
     const r=w*.494,inner=r-1.308,outer=r-.291,mid=(inner+outer)/2;
     const test=(x,z,pad)=>{const t=Math.max(Math.abs(x),Math.abs(z),(Math.abs(x)+Math.abs(z))/Math.SQRT2);return t<=outer-pad&&t>=inner+pad;};
     add('八角环廊',3.782,[],[
-      ['俯瞰',0,mid,0,.342,-.651],['穹顶',-mid,0,0,h,0],['彩窗',mid,0,-r*.621,6.128,-r*.683],
-      ['吊灯',0,-mid,0,5.832,0],['转角',mid*.62,mid*.78,0,2.011,0]
+      ['俯瞰',0,mid-.147,0,1.914,-2.519],['穹顶',-mid,0,0,h,0],['彩窗',mid,0,-r*.621,6.128,-r*.683],
+      [info.study?'扇窗':'吊灯',0,-mid,0,info.study?8.429:5.832,info.study?r:0],['转角',mid*.62,mid*.78,0,2.011,0]
     ],test,[inner,outer]);
   }
   if(['chapel','theater','concert'].includes(type)){
@@ -82,7 +84,7 @@ function upperGalleries(ctx) {
     add(chapel?'中殿楼廊':'楼座',y,[[0,center,width-.409,length-.467]],[
       ['俯瞰',0,zz,0,2.215,-d*.176],['左侧',-v,zz,.761,1.925,-d*.291],
       ['右侧',v,zz,-1.152,1.554,-d*.337],[chapel?'拱顶':'灯架',.233,center,0,h-.26,0],
-      [chapel?'玫瑰窗':'舞台',1.432,zz,0,chapel?h*.7:2.521,-Z]
+      [chapel?(info.study?'东窗':'玫瑰窗'):'舞台',1.432,zz,0,chapel?h*.7:2.521,-Z]
     ]);
   }
   return upper;

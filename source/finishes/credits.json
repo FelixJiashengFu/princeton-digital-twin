@@ -1,0 +1,175 @@
+{
+  "walnut": {
+    "title": "Wood Table 001",
+    "source": "https://polyhaven.com/a/wood_table_001",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "file": "walnut.webp",
+    "mean": [
+      0.24126,
+      0.09931,
+      0.0392
+    ]
+  },
+  "veneer": {
+    "title": "Smoked Walnut Veneer",
+    "source": "https://polyhaven.com/a/smoked_walnut_veneer",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Jenelle van Heerden"
+    ],
+    "file": "veneer.webp",
+    "mean": [
+      0.73034,
+      0.60291,
+      0.49269
+    ]
+  },
+  "brick": {
+    "title": "Brick Wall 09",
+    "source": "https://polyhaven.com/a/brick_wall_09",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Rob Tuytel",
+      "Matterfield"
+    ],
+    "file": "brick.webp",
+    "mean": [
+      0.6277,
+      0.51665,
+      0.44073
+    ]
+  },
+  "ashlar": {
+    "title": "Stone Wall 02",
+    "source": "https://polyhaven.com/a/stone_wall_02",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "file": "ashlar.webp",
+    "mean": [
+      0.36745,
+      0.31484,
+      0.27135
+    ]
+  },
+  "chalk": {
+    "title": "White Sandstone Blocks 02",
+    "source": "https://polyhaven.com/a/white_sandstone_blocks_02",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "file": "chalk.webp",
+    "mean": [
+      0.69994,
+      0.64273,
+      0.56218
+    ]
+  },
+  "sandstone": {
+    "title": "Sandstone Blocks 05",
+    "source": "https://polyhaven.com/a/sandstone_blocks_05",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "file": "sandstone.webp",
+    "mean": [
+      0.68522,
+      0.61011,
+      0.51664
+    ]
+  },
+  "parquet": {
+    "title": "Herringbone Parquet",
+    "source": "https://polyhaven.com/a/herringbone_parquet",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Jenelle van Heerden",
+      "Sergej Majboroda"
+    ],
+    "file": "parquet.webp",
+    "mean": [
+      0.5754,
+      0.43884,
+      0.3021
+    ]
+  },
+  "maple": {
+    "title": "Rectangular Parquet",
+    "source": "https://polyhaven.com/a/rectangular_parquet",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Jenelle van Heerden",
+      "Sergej Majboroda"
+    ],
+    "file": "maple.webp",
+    "mean": [
+      0.46758,
+      0.36069,
+      0.19859
+    ]
+  },
+  "grass": {
+    "title": "Grass Ground",
+    "source": "https://polyhaven.com/a/grass_ground",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "file": "grass.webp",
+    "mean": [
+      0.4302,
+      0.37813,
+      0.24102
+    ]
+  },
+  "marble": {
+    "title": "Marble 01",
+    "source": "https://polyhaven.com/a/marble_01",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "file": "marble.webp",
+    "mean": [
+      0.69352,
+      0.61645,
+      0.47488
+    ]
+  },
+  "plaster": {
+    "title": "White Plaster 02",
+    "source": "https://polyhaven.com/a/white_plaster_02",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "file": "plaster.webp",
+    "mean": [
+      0.55511,
+      0.53114,
+      0.47799
+    ]
+  },
+  "leather": {
+    "title": "Brown Leather",
+    "source": "https://polyhaven.com/a/brown_leather",
+    "rights": "CC0 1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "file": "leather.webp",
+    "mean": [
+      0.31824,
+      0.17784,
+      0.06057
+    ]
+  }
+}
