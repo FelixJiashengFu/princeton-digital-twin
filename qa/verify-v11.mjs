@@ -57,7 +57,7 @@ try{
   const stats=await read(page,()=>({version:document.body.dataset.version,doors:__atlas.exterior.stats,trees:__atlas.trees,
     destinations:__atlas.indoor.destinations.size,landmarks:__atlas.landmarks.length,selected:__atlas.state.selected}));
   console.log(JSON.stringify(stats));
-  verify(stats.version==='2.0.0'&&stats.doors.landmarkDoors===stats.landmarks&&stats.destinations===stats.doors.doors,'all walkable scenes have door metadata and vice versa');
+  verify(stats.version==='2.1.0'&&stats.doors.landmarkDoors===stats.landmarks&&stats.destinations===stats.doors.doors,'all walkable scenes have door metadata and vice versa');
   verify(stats.doors.openings>40000&&stats.doors.facades>900&&stats.trees>=1800&&stats.doors.beds>600,'campus-wide glazing and landscape coverage');
   const roofs=await read(page,()=>{
     let total=0,downArea=0,largest=0;

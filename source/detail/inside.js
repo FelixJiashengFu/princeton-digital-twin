@@ -8,7 +8,8 @@ function createInterior(building,landmark,season) {
   scene.add(root);
   scene.background=atlasColor(0xb9c9d3);
   const camera=new THREE.PerspectiveCamera(65,1,.047,125);
-  const light={day:{value:1},slope:{value:.31}};
+  const light={day:{value:1},slope:{value:.31},contact:{value:null}};
+  const study=info.study,profile=study?.room;
   const k=makeKit(root,{decorate:roomFinishes(info,light)});
   const random=randomFor(seed);
   const wood=[0x8f5535,0x895538,0x945929,0x734527][seed%4],dark=[0x462819,0x492c1f,0x55341f,0x482e24][seed%4];
@@ -18,18 +19,22 @@ function createInterior(building,landmark,season) {
   const name=landmark?.zh||(building.name==='未命名建筑'?'校园与街区':building.name);
   const signName=(landmark?.en||(/^[a-z0-9]/i.test(building.name)?building.name:'Princeton Atlas')).toUpperCase();
   const block=(x,z,width,depth,angle=0)=>solids.push({x,z,width,depth,angle,c:Math.cos(angle),s:Math.sin(angle)});
-  const ctx={k,info,random,block,wood,dark,accent,season,glazing,lamps,signName};
+  const ctx={k,info,random,block,wood,dark,accent,season,glazing,lamps,signName,light};
   ctx.f=furniture(ctx);ctx.arch=architecture(ctx);
+  const mirrors=studioReflections(ctx);ctx.reflect=mirrors.add;
   const builders={council:councilRoom,debate:councilRoom,library:readingHall,modernLibrary:readingHall,rotunda,
     chapel:vaultedNave,astronomy:astronomyHall,lecture,gallery,dining,gym:sportsHall,rink:sportsHall,
     science:scienceAtrium,chemistry:scienceAtrium,concert:performanceHall,theater:performanceHall};
   let galleries=[],level=0;
   try{
-    ctx.arch.suite();
-    (builders[type]||lounge)(ctx);
-    sideRoom(ctx);
-    galleries=upperGalleries(ctx);
+    const custom=profile&&STUDY_BUILDERS[profile];
+    if(custom)ctx.a=architecturalKit(ctx);
+    ctx.arch.suite(!!custom);
+    (custom||builders[type]||lounge)(ctx);
+    if(!ctx.customAnnex)sideRoom(ctx);
+    galleries=ctx.upper||upperGalleries(ctx);
     k.flush();
+    if(typeof window!=='undefined')light.contact.value=contactMap(info,solids);
   }catch(error){k.dispose();throw error;}
   const sun=new THREE.DirectionalLight(0xffe7bf,2),ambient=new THREE.HemisphereLight(0xfff4e9,0xd0b598,1.64);
   sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
@@ -46,6 +51,7 @@ function createInterior(building,landmark,season) {
     scene.add(p);practical.push(p);
   }
   function illuminate(time) {
+    mirrors.invalidate();
     const daylight=clamp(Math.min((time-6)/1.73,(20.3-time)/2.26),0,1);
     const gold=clamp(Math.max((8.65-time)/2.4,(time-16.5)/2.28),0,1);
     const slope=.17+.026*(time-6);
@@ -56,12 +62,18 @@ function createInterior(building,landmark,season) {
     fill.intensity=.33+.48*daylight;
     ambient.color.setHex(0x98a9cd).lerp(atlasColor(0xfff8ef),daylight);
     ambient.intensity=.755+1.096*daylight;
-    for(const [i,p]of practical.entries())p.intensity=(i===2?12.5:23)*(1.54-daylight);
+    if(ctx.lightRig){
+      const [sky,primary,bounce]=ctx.lightRig;
+      ambient.intensity*=sky;sun.intensity*=primary;fill.intensity*=bounce;
+    }
+    for(const [i,p]of practical.entries())p.intensity=(i===2?12.5:23*(ctx.lightRig?.[3]??1))*(1.54-daylight);
     for(const m of glazing) m.color.setHex(type==='chapel'||type==='rotunda'?0x617db0:0x284066)
       .lerp(atlasColor(0xffffff),daylight).lerp(atlasColor(0xffb881),daylight*gold*.54);
     const sky=k.mats.get('sky');
     if(sky)sky.color.setHex(0x1f4263).lerp(atlasColor(0xf8ffff),daylight).lerp(atlasColor(0xffb488),daylight*gold*.52);
     for(const m of lamps)m.opacity=.19+.311*(1-daylight);
+    ctx.onLight?.({time,daylight,gold,ambient,fill,sun,practical});
+    sun.shadow.needsUpdate=true;
   }
   const radius=.288,mainEnd=d*.5;
   function free(x,z,padding=radius) {
@@ -79,6 +91,7 @@ function createInterior(building,landmark,season) {
     return true;
   }
   const pose={x:0,z:0,yaw:0,pitch:0};
+  const elevation=(x,z)=>level?galleries[level-1].y:ctx.terrain?.(x,z)||0;
   function move(dx,dz) {
     const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.115));
     for(let j=0;j<n;j++){
@@ -98,11 +111,13 @@ function createInterior(building,landmark,season) {
       for(let j=0;j<n;j++){
         const px=x+Math.sin(j*TAU/n)*i*.194,pz=z+Math.cos(j*TAU/n)*i*.194;
         if(!free(px,pz,.401)||((z>mainEnd)!==(pz>mainEnd)))continue;
-        const yaw=Math.atan2(tx-px,pz-tz),pitch=Math.atan2(ty-1.61,Math.max(.12,Math.hypot(tx-px,tz-pz)));
+        const yaw=Math.atan2(tx-px,pz-tz),pitch=Math.atan2(ty-elevation(px,pz)-1.61,Math.max(.12,Math.hypot(tx-px,tz-pz)));
         stops.push({label,x:px,z:pz,yaw,pitch:clamp(pitch,-1.32,1.439)});found=true;break;
       }
     }
   }
+  if(ctx.views)for(const entry of ctx.views)point(...entry);
+  else {
   const primaryH=({chapel:5.512,council:3.57,library:3.54,chemistry:4.326,science:4.19,rotunda:3.849,astronomy:3.313,concert:3.14,theater:3.16,house:1.523,lecture:2.345})[type]||Math.min(3.6,h*.426);
   const sport=['gym','rink'].includes(type);
   point('全景',sport?-w*.219:0,mainEnd-(sport?d*.165:1.203),0,primaryH,-d*.189);
@@ -137,6 +152,7 @@ function createInterior(building,landmark,season) {
   }
   point(info.annex,0,mainEnd+ad-.967,0,Math.min(2.041,info.ah*.521),mainEnd-.831);
   point('回望',0,-d*.156,0,2.057,mainEnd);
+  }
   function visit(index){
     const p=(level?galleries[level-1].stops:stops)[index];
     return p?teleport(p.x,p.z,p.yaw,p.pitch):false;
@@ -146,15 +162,16 @@ function createInterior(building,landmark,season) {
     level=n;return visit(0);
   }
   if(!visit(0)){k.dispose();sun.shadow.dispose();throw new Error('Interior has no free entry: '+info.id);}
+  const lens={zoom:1};
   function view(aspect){
-    const fov=clamp(63+(1.4-aspect)*11,59,82);
-    if(camera.aspect!==aspect||camera.fov!==fov){camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix();}
-    camera.position.set(pose.x,1.61+(galleries[level-1]?.y||0),pose.z);
+    const fov=clamp((ctx.fov||63)+(1.4-aspect)*14,48,84);
+    if(camera.aspect!==aspect||camera.fov!==fov||camera.zoom!==lens.zoom){camera.zoom=lens.zoom;camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix();}
+    camera.position.set(pose.x,1.61+elevation(pose.x,pose.z),pose.z);
     camera.rotation.set(pose.pitch,-pose.yaw,0,'YXZ');camera.updateMatrixWorld();
   }
-  function dispose(){sun.shadow.dispose();k.dispose();scene.clear();}
-  return {scene,root,camera,pose,solids,info,name,free,visit,teleport,move,view,illuminate,dispose,
+  function dispose(){light.contact.value?.dispose();mirrors.dispose();sun.shadow.dispose();k.dispose();scene.clear();}
+  return {scene,root,camera,pose,lens,mirrors,solids,info,name,free,visit,teleport,move,view,illuminate,dispose,
     galleries,changeLevel,get level(){return level;},get deck(){return galleries[level-1];},
-    get stops(){return level?galleries[level-1].stops:stops;},get floor(){return galleries[level-1]?.y||0;},
+    get stops(){return level?galleries[level-1].stops:stops;},elevation,get floor(){return elevation(pose.x,pose.z);},
     get annex(){return !level&&pose.z>mainEnd;},get atExit(){return !level&&pose.z>mainEnd+ad-1.71&&Math.abs(pose.x)<1.52;}};
 }

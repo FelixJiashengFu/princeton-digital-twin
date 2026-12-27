@@ -75,6 +75,11 @@ body.inside #toast{top:98px}
 .room-nav{position:absolute;bottom:max(17px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;gap:8px;width:max-content;max-width:calc(100% - 34px)}
 #roomStops{display:flex;padding:5px;gap:3px;max-width:100%}
 #roomStops button{min-height:38px;line-height:1.3;border-radius:4px;white-space:nowrap;font-size:12px;padding:0 14px}
+.room-notes .magnification{gap:12px;padding:7px 0 17px;font-size:12px}
+.magnification input{min-width:0;flex:1;accent-color:var(--copper)}
+.magnification output{width:40px;font-variant-numeric:tabular-nums;color:var(--copper)}
+#zoomReset{background:#1b2c27e8;color:white;box-shadow:0 2px 9px #1112;border-radius:5px;font-size:12px;padding:8px 11px}
+.section-mode #zoomReset{display:none}
 .room-nav p{margin:0;font-size:11px;line-height:1.45;letter-spacing:.4px;color:white;background:#17231dd6;padding:4px 10px;border-radius:4px;white-space:pre-wrap;text-align:center}
 .room-plan{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));background:#192a26df;color:#fcf8ee;text-align:center;padding:5px 6px 10px;border:1px solid #fff6}
 #roomMap{display:block;width:111px;height:141px;cursor:crosshair}
@@ -96,6 +101,35 @@ body.inside #toast{top:98px}
 }
 @media(max-height:550px){.room-decks,.section-mode .room-decks{right:12px;bottom:14px;width:90px}}
 .layers-panel{max-height:calc(100% - 96px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#studyFilter{display:flex;align-items:stretch;gap:18px;margin-top:9px}
+#studyFilter button{font-size:12px;padding:8px 2px 7px;color:var(--soft-ink);border-bottom:2px solid transparent}
+#studyFilter button[aria-pressed=true]{color:var(--copper);border-color:currentColor;font-weight:650}
+#roomList button span{display:flex;gap:11px;align-items:center}
+#roomList button img{width:67px;height:42px;border-radius:3px;object-fit:cover}
+#roomList button em{display:block;color:var(--copper);font-size:10px;font-style:normal;margin-top:3px}
+#roomCatalog.filtered #roomList{height:min(49dvh,439px)}
+#studySources{background:#f0ede1;border-radius:5px;padding:12px 13px}
+#studySources a{display:block;padding:6px 0;font-size:12px;line-height:1.53;overflow-wrap:anywhere}
+#studySources a:hover{text-decoration:underline;text-underline-offset:3px}
+#roomCompare{display:block;font-size:12px;color:var(--ink);padding:2px 0 8px;margin-bottom:6px;border-bottom:1px solid #ccc7b9;width:100%;text-align:left;font-weight:600}
+#roomCompare:before{content:"◎";margin-right:6px;color:var(--copper)}
+#roomCompare:hover{color:var(--copper)}
+#studySources small{margin:4px 0 0}
+@media(max-width:610px){
+  #roomList button img{width:44px;height:34px}
+  #roomList button span{gap:6px}
+  #studyFilter{justify-content:space-between;gap:6px}
+  #studyFilter button{font-size:11px;padding:8px 1px}
+  .room-notes{scrollbar-width:thin}
+}
+@media(max-width:380px){#roomList button img{display:none}}
+@media(max-width:420px){
+  #roomStops{width:100%;justify-content:space-around}
+  #roomStops button{padding:0 4px!important;white-space:normal;font-size:10px}
+}
+@media(max-width:1190px){.room-head:has(+.room-notes:not([hidden]))~.room-nav{visibility:hidden}}
+@media(max-height:550px) and (min-width:611px){#roomNotes{max-height:calc(100% - 92px)}}
+#roomNotes:focus-within{scroll-padding:12px}
 @media (max-width:1000px){
   .room-head{padding:14px 15px 0}
   .room-title{gap:9px;padding:6px 12px 6px 6px}

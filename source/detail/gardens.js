@@ -72,30 +72,14 @@ function planting(k,t,season) {
 }
 // A branch-shaped cutout rather than a screen-facing sprite. Several crossed
 // leaf clusters share a single small alpha texture in all street cells.
-function leafSprays(){
-  return canvasMap(256,256,g=>{
-    const rand=randomFor(714);
-    g.lineCap='round';
-    for(let i=0;i<16;i++){
-      const angle=2.399*i,d=51+58*rand(),x=128+Math.cos(angle)*d,y=128+Math.sin(angle)*d;
-      g.strokeStyle='#6b6b57';g.lineWidth=1+rand()*1.42;
-      g.beginPath();g.moveTo(128,128);g.lineTo(x,y);g.stroke();
-      for(let j=0;j<28;j++){
-        const t=.15+.85*rand(),u=(rand()-.5)*31,v=(rand()-.5)*36;
-        const light=181+Math.round(74*rand());
-        g.fillStyle='rgb('+light+','+light+','+Math.floor(light*.873)+')';
-        g.beginPath();g.ellipse(128+(x-128)*t+u,128+(y-128)*t+v,3+rand()*4,6+rand()*6.731,angle+rand(),0,TAU);g.fill();
-      }
-    }
-  });
-}
+function leafSprays(){return leafClusterMap();}
 function treeDetail(k,t,season,sprays,quality){
   const {x,z,rad,h,kind,seed}=t,r=randomFor(seed);
   const green=kind==='conifer',winter=season==='winter'&&!green;
-  const base=[0x719c55,0x84a74c,0x91b161,0x739451,0x6fa05c];
+  const base=[0x638744,0x8aab48,0x9ab965,0x6e9542,0x719e51];
   const colors=green?[0x376e51,0x4a8964,0x367458]:winter?[0xd2d9d8,0xe3ede6,0xb7c7bb]:
     season==='autumn'?[0xd3692f,0xdb782b,0xf4bc55,0xd87c27,0xa75c31]:season==='spring'&&t.code<.4?[0xfac6cd,0xf1d1da,0xf4e0d9]:base;
-  const bark=0x604630;
+  const bark=0x58402d;
   const spray=k.textured('spray',()=>sprays,{unlit:true,alphaTest:.39,side:THREE.DoubleSide});
   k.shadow(x,z,rad*2.264,rad*2.064,.131,.361);
   k.cyl(x,.109,z,.84,1.041,.089,winter?0xd0d4cc:0x705234,'leaf',10);
@@ -104,20 +88,22 @@ function treeDetail(k,t,season,sprays,quality){
   // Anchor the textured facets to a solid branch tip rather than a sphere
   // outside the crown, especially on the narrower oval and conifer species.
   const reach=kind==='oval'?.61:green?.823:.898;
-  const count=quality==='high'?14:9;
+  const count=quality==='high'?19:13;
   for(let j=0;j<count;j++){
     const a=2.399*j+seed*.018,px=Math.cos(a),pz=Math.sin(a);
     const t0=(j+.5)/count,rr=green?1.128-.736*t0:1-.205*Math.abs(t0-.5);
     const q=rad*reach*(.691+r()*.23)*rr,y=h*((green?.525:.695)+t0*(green?.938:.596));
     const cx=x+px*q,cz=z+pz*q;
     if(j<7)k.beam([x+px*.043,.562,z+pz*.043],[x+px*.708,.109,z+pz*.708],.098,bark);
-    if(j<count*.67)k.beam([x,h*(.386+t0*.36),z],[cx,y,cz],.081,bark);
+
     const b=rad*(green?.357*rr:kind==='oval'?.262:.381)*(.89+r()*.24);
     const bh=b*(green?.856:kind==='oval'?1.348:1.014);
-    k.orb(cx,y,cz,b,bh,b,colors[j%colors.length],'leaf',a);
+    const tint=atlasColor(colors[j%colors.length]).multiplyScalar(.789+.458*t0);
+    twigs(k,[x,h*(.369+t0*.462),z],[cx,y,cz],r,bark,b,.113*(1.-t0*.429),tint,spray,winter,green);
+    if(winter)continue;
     for(let u=0;u<(quality==='high'?9:5);u++){
       const face=a+u*2.399,dy=r()*1.49-.711;
-      const w=b*(1.66+r()*.441),sx=Math.sin(face)*b*.611,sz=Math.cos(face)*b*.611;
+      const w=b*(2.118+r()*.825),sx=Math.sin(face)*b*.611,sz=Math.cos(face)*b*.611;
       const col=atlasColor(colors[(u+j)%colors.length]).multiplyScalar(.743+.584*t0);
       k.plane(cx+sx,y+dy*bh,cz+sz,w,w*1.165,col,spray,face+.25,-dy*.627,r()*TAU);
     }
@@ -146,8 +132,11 @@ function foliageMaterial(mat) {
     float f=atlasNoise((wp.xz+vec2(.831,.21)*wp.y)*1.247);
     float g=atlasNoise((wp.xz+wp.y*.29)*4.42);
     float fade=1.-smoothstep(.4,1.731,length(fwidth(wp)));
-    diffuseColor.rgb*=.84+fade*((f-.46)*.47+(g-.5)*.26);
-  `);
+    float nearby=(1.-smoothstep(34.,72.,distance(cameraPosition,wp)))*uWalkingTrees;
+    float leaf=atlasNoise(wp.xz*9.4+wp.y*vec2(8.41,-5.17));
+    if(leaf*.511+g*.31+f*.179<nearby*.759)discard;
+    diffuseColor.rgb*=.712+fade*((f-.46)*.53+(g-.5)*.46+(leaf-.5)*.72);
+  `,{uWalkingTrees:walkingTrees},'uniform float uWalkingTrees;');
   return mat;
 }
 function lawnProgram(mat) {

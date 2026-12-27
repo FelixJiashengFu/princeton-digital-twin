@@ -8,8 +8,8 @@ function architecture(ctx) {
   const base=chapel?0x887867:modern?0x787c79:dark;
   const lining=modern?'solid':'wood',casing=modern?ink:chapel?0xbba68a:dark;
   function windowPanel(x,y,z,b,wh,stained,index,arch){
-    const paneKey=stained?'stained'+index%2:'courtyard'+index%4;
-    textured(paneKey,()=>stained?glassMap(index%2+info.seed):gardenMap(info.seed+index%4,season),{unlit:true});
+    const paneKey=stained?'stained'+index%2:'courtyard'+index%2;
+    textured(paneKey,()=>stained?glassMap(index%2+info.seed):treeline(info.seed,season,index%2),{unlit:true});
     glazing.add(k.finish(paneKey));
     at(x,y,z,0,()=>{
       const cap=arch?Math.min(b*.56,wh*.41):0,rect=wh-cap;
@@ -170,16 +170,16 @@ function architecture(ctx) {
     const across=glass?10:Math.ceil(wd/2.95);
     for(let j=1;j<across;j++)box(wd*(j/across-.5),yy+high-.18,zz,.136,.242,len,tc,finish);
   }
-  function suite(){
+  function suite(custom=false){
     const rear=d*.5;
     const floor=chapel?0xb3a78e:modern?type==='gym'?0xcba475:0xc0bcb2:type==='rink'?0xadc7d6:0xae825c;
-    box(0,-.103,0,w+.12,.206,d,floor,'floor');
+    if(!custom)box(0,-.103,0,w+.12,.206,d,floor,'floor');
     box(0,-.103,rear+ad*.5,aw,.206,ad,type==='council'?0xd9cdb6:floor,'floor');
     for(const s of sides){
-      wallPanel(s*w/2,0,-s*HALF,d,h,bays,!['theater','concert','gallery','astronomy'].includes(type));
+      if(!custom)wallPanel(s*w/2,0,-s*HALF,d,h,bays,!['theater','concert','gallery','astronomy'].includes(type));
       wallPanel(s*aw/2,rear+ad*.5,-s*HALF,ad,ah,2,type!=='council',true);
     }
-    wallPanel(0,-rear,0,w,h,Math.max(2,Math.round(w/4)),false);
+    if(!custom)wallPanel(0,-rear,0,w,h,Math.max(2,Math.round(w/4)),false);
     wallPanel(0,rear+ad,PI,aw,ah,2,false,true);
     // Shared opening: both rooms occupy one coordinate system and can be walked through.
     const spring=Math.min(2.53,ah-.89),rise=Math.min(ah-spring-.19,door*.39),head=spring+rise;
@@ -209,10 +209,16 @@ function architecture(ctx) {
       spandrel(k,0,spring,rear,door*.5,rise,h,wall,chapel,.29);
       for(const v of sides)curve(archPoints(0,spring,rear+v*.185,door/2,rise,chapel),.115,trim,'stone');
     }
-    if(h-head>.99)ctx.f.plaque(0,head+.508,rear-.219,2.19,'PRINCETON','CAMPUS ATLAS',PI);
-    if(type!=='chapel'&&type!=='astronomy'&&type!=='rotunda')ceiling(w,d,h,0,bays);
-    ceiling(aw,ad,ah,rear+ad/2,2,true);
-    chandelier(0,rear+ad*.55,Math.min(ah-.87,3.44),.56,ah,6);
+    if(!custom&&h-head>.99)ctx.f.plaque(0,head+.508,rear-.219,2.19,'PRINCETON','CAMPUS ATLAS',PI);
+    if(!custom&&type!=='chapel'&&type!=='astronomy'&&type!=='rotunda')ceiling(w,d,h,0,bays);
+    if(!['peyton','whig','holder','blair','prospect'].includes(info.study?.room)){
+      ceiling(aw,ad,ah,rear+ad/2,2,true);
+      chandelier(0,rear+ad*.55,Math.min(ah-.87,3.44),.56,ah,6);
+    }else if(info.study.room!=='peyton'){
+      box(0,ah+.118,rear+ad/2,aw+.077,.237,ad+.129,0xf3eee1,'roof');
+      if(info.study.room==='prospect')crystalLamp(ctx,0,rear+ad*.5,ah-1.78,ah,.764);
+      else for(const u of [-1,1])ribbonLight(ctx,0,ah-.084,rear+ad/2+u*ad*.239,aw*.54,0,.109);
+    }
     // The only exterior door. Its position is also the return target on the plan.
     at(0,0,rear+ad-.04,PI,()=>{
       for(const s of sides){

@@ -1,3 +1,30 @@
+function grandPiano(k,x,y,z,angle){
+  const {box,cyl,orb,beam}=k;
+  k.at(x,y,z,angle,()=>{
+    box(0,.819,0,1.661,.367,1.217,0x19191c,'metal');
+    cyl(0,.821,-.622,.801,.801,.366,0x19191c,'metal',32);
+    for(const [x,z]of [[-.696,.404],[.696,.404],[0,-1.212]]){
+      cyl(x,.373,z,.081,.044,.747,0x19191b,'metal');
+      orb(x,.05,z,.082,.072,.081,brass,'metal');
+    }
+    box(0,.742,.718,1.663,.167,.336,0x19191b,'metal');
+    box(0,.589,.628,.198,.574,.207,0x241c19,'wood');
+    for(let j=-1;j<=1;j++){
+      box(j*.089,.19,.744,.055,.027,.211,brass,'metal');
+      box(j*.089,.355,.685,.016,.352,.016,brass,'metal');
+    }
+    for(let j=0;j<52;j++){
+      const x=(j-25.5)*.029;
+      box(x,.843,.734,.027,.042,.256,linen);
+      if(j!==51&&![1,4].includes(j%7))box(x+.014,.878,.692,.018,.066,.171,ink);
+    }
+    for(let j=0;j<22;j++)box((j-10.5)*.06,1.014,-.102,.012,.016,1.379,brass,'metal');
+    box(0,1.413,-.32,1.844,.068,1.99,0x17191c,'metal',0,0,-.452);
+    beam([-.587,1.001,.347],[-.765,1.729,.347],.018,brass,'metal');
+    box(0,.548,1.249,.834,.145,.431,0x28222a,'fabric');
+    for(const s of sides)box(.336*s,.253,1.249,.087,.506,.355,0x1a1919);
+  });
+}
 function performanceHall(ctx){
   const {k,f,info,arch,wood,dark,block}=ctx,{w,d,h,type}=info;
   const {box,cyl,orb,beam,shadow}=k;
@@ -48,30 +75,7 @@ function performanceHall(ctx){
       orb(x,h*.618,stage+.237,.103,.093,.103,0xffffd8,'lit');
     }
   }
-  if(concert)k.at(.053,.688,stage-2.617,-.28,()=>{
-    box(0,.819,0,1.661,.367,1.217,0x19191c,'metal');
-    cyl(0,.821,-.622,.801,.801,.366,0x19191c,'metal',32);
-    for(const [x,z]of [[-.696,.404],[.696,.404],[0,-1.212]]){
-      cyl(x,.373,z,.081,.044,.747,0x19191b,'metal');
-      orb(x,.05,z,.082,.072,.081,brass,'metal');
-    }
-    box(0,.742,.718,1.663,.167,.336,0x19191b,'metal');
-    box(0,.589,.628,.198,.574,.207,0x241c19,'wood');
-    for(let j=-1;j<=1;j++){
-      box(j*.089,.19,.744,.055,.027,.211,brass,'metal');
-      box(j*.089,.355,.685,.016,.352,.016,brass,'metal');
-    }
-    for(let j=0;j<52;j++){
-      const x=(j-25.5)*.029;
-      box(x,.843,.734,.027,.042,.256,linen);
-      if(j!==51&&![1,4].includes(j%7))box(x+.014,.878,.692,.018,.066,.171,ink);
-    }
-    for(let j=0;j<22;j++)box((j-10.5)*.06,1.014,-.102,.012,.016,1.379,brass,'metal');
-    box(0,1.413,-.32,1.844,.068,1.99,0x17191c,'metal',0,0,-.452);
-    beam([-.587,1.001,.347],[-.765,1.729,.347],.018,brass,'metal');
-    box(0,.548,1.249,.834,.145,.431,0x28222a,'fabric');
-    for(const s of sides)box(.336*s,.253,1.249,.087,.506,.355,0x1a1919);
-  });
+  if(concert)grandPiano(k,.053,.688,stage-2.617,-.28);
   const rows=Math.round(d*.423),count=Math.max(4,Math.floor(w*.283/.876));
   for(let j=0;j<rows;j++){
     const zz=stage+1.934+j*1.101,yy=j*.065;
@@ -150,7 +154,7 @@ function sportsHall(ctx){
       box(x,.448+j*.378,0,.566,.084,ll*.763,0xd18043);
     }
     block((ww/2+1.532)*s,0,2.197,ll*.772);
-    for(let j=0;j<bays;j++)arch.chandelier(w*.284*s,d*((j+.5)/bays-.5),h-.75,1.462);
+    if(!info.study)for(let j=0;j<bays;j++)arch.chandelier(w*.284*s,d*((j+.5)/bays-.5),h-.75,1.462);
   }
   line(0,0,ww,.123);
   ring(0,.031,0,ice?3.158:1.913,.045,blue,'solid',0,HALF);

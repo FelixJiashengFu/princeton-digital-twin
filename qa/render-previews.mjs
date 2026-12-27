@@ -49,8 +49,8 @@ try{
   await visit('27341319');
   await save('social.jpg');
   await page.setViewportSize({width:520,height:312});
-  for(const id of ['27341267','141230075','27341319','27341305','r19423335','59268697']){
-    await visit(id);await save(id+'.webp','image/webp',.852);
+  for(const id of await page.evaluate(()=>__atlas.landmarks.map(l=>l.id))){
+    await visit(id);await save(id+'.webp','image/webp',.843);
   }
   if(errors.length)throw new Error(errors.join('\n'));
   console.log('Rendered',out);

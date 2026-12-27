@@ -39,14 +39,15 @@ function validate(file,id){
 try{
   const page=await browser.newPage({viewport:{width:864,height:540},acceptDownloads:true,reducedMotion:'reduce'});
   const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(90000);
+  page.on('pageerror',e=>{errors.push(e.message);console.error('Page error',e.message);});
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto(new URL('../index.html#i=27341267',import.meta.url).href);
-  await page.waitForFunction(()=>__atlas?.indoor.room&&__atlas.state.blender===953);
+  await page.waitForFunction(()=>window.__atlas?.indoor.room&&window.__atlas.state.blender===953);
   const list=await page.evaluate(()=>__atlas.landmarks);
   for(const [n,l]of list.entries()){
     if(chosen.length&&!chosen.includes(n+1))continue;
-    await page.evaluate(id=>__atlas.indoor.enter(id),l.id);
+    assert(await page.evaluate(id=>__atlas.indoor.enter(id),l.id),'failed to enter '+l.en);
     await page.locator('#roomInfo').click();
     const download=page.waitForEvent('download',{timeout:60000});
     await page.locator('#roomExport').click();

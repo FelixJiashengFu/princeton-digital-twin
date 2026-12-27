@@ -71,10 +71,11 @@ function createExterior({scene,D,H,lm,models,buildingAt,nearBuildings,pointIn,se
     }
   }
   function createTile(cell,quality,season) {
-    const g=new THREE.Group(),k=makeKit(g,{cast:false,soft});
+    const g=new THREE.Group(),k=makeKit(g,{cast:false,soft,decorate:outerFinishes});
     g.name='Street cell '+cell.x+' / '+cell.z;
     for(const {spec,e} of cell.sides)k.at(e.x,0,e.z,e.angle,()=>{
       localFacade(k,spec,e,quality,season);
+      if(landscape)campusIvy(k,spec,e,season,quality);
     });
     if(quality!=='saver'&&landscape){
       for(const t of cell.garden)planting(k,t,season);
@@ -82,8 +83,9 @@ function createExterior({scene,D,H,lm,models,buildingAt,nearBuildings,pointIn,se
     }
     k.flush();cell.kit=k;nearLayer.add(g);
   }
-  const skyline=makeKit(farLayer);
-  const roof=new THREE.Group(),roofKit=makeKit(roof);farLayer.add(roof);
+  const skyline=makeKit(farLayer,{decorate:outerFinishes});
+  campusGateheads(skyline);
+  const roof=new THREE.Group(),roofKit=makeKit(roof,{decorate:outerFinishes});farLayer.add(roof);
   for(const spec of specs.values()) {
     const {b,entry,h,allSides,landmark}=spec,flat=!models?.roofs?.[b.id];
     if(flat&&!NON_ROOMS.has(b.type)&&b.area>197){
@@ -142,6 +144,7 @@ function createExterior({scene,D,H,lm,models,buildingAt,nearBuildings,pointIn,se
     const activeRadius=quality==='high'?102:quality==='balanced'?78:56;
     const show=farLayer.visible&&state.mode!=='top'&&(walking||orbit.r<activeRadius*2.69);
     nearLayer.visible=show;
+    walkingTrees.value=show&&walking&&trees&&quality!=='saver'?1:0;
     if(show){
       const stamp=quality+'|'+state.season+'|'+trees;
       if(lastStamp!==stamp){purge();lastStamp=stamp;landscape=trees;}

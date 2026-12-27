@@ -126,7 +126,8 @@ function facadeFamily(b,pitched,year) {
   if(b.id==='27341319'||b.type==='church')return 'chapel';
   if(['59268697','59268696','131929874','428100743'].includes(b.id))return 'glass';
   if(['40719672','141297741','r34377','27341305','141447465','40718042','40718784','r34660','40719652','141230075'].includes(b.id))return 'gothic';
-  if(['141233380','141233381','141233382'].includes(b.id))return 'brick';
+  if(['141233381','141233380'].includes(b.id))return 'siding';
+  if(b.id==='141233382')return 'brick';
   if(b.type==='retail')return 'shop';
   if(NON_ROOMS.has(b.type))return 'modern';
   if(['house','residential','apartments','Appartment','detached'].includes(b.type))return seedFor(b.id)%4?'siding':'brick';
@@ -148,7 +149,7 @@ function surfaceStyle(b,h,family,allSides) {
   const house=family==='siding'||b.type==='house'||b.type==='detached',chapel=family==='chapel',glass=family==='glass',modern=glass||family==='modern';
   const shop=family==='shop',gothic=family==='gothic';
   const step=chapel?5.35:glass?3.48:modern?4.02:house?3.57:gothic?3.64:3.91;
-  const rows=chapel?1:b.id==='27341267'?3:clamp(Math.round(h/(house?3.63:3.922)),1,16);
+  const rows=chapel?1:b.id==='27341267'?3:['141233381','141233380'].includes(b.id)?2:clamp(Math.round(h/(house?3.63:3.922)),1,16);
   return {b,h,family,allSides,step,rows,house,chapel,glass,modern,gothic,shop};
 }
 function placeEntry(spec,buildingAt,roadDistance) {
@@ -173,6 +174,7 @@ function fenestration(spec,entry,clearance) {
   for(const e of allSides){
     e.panes=[];if(blocked||e.len<2.92||h<3.18)continue;
     let n=Math.max(1,Math.floor((e.len-.62)/step+.234));
+    if(b.id==='141233380'&&e===entry)n=5;
     if(e===entry&&n%2===0)n=n>2&&e.len/n<3.83?n-1:n+1;
     if(e===entry&&e.len<7.54)n=1;
     const stride=(e.len-.41)/n,rh=h/rows;
@@ -183,7 +185,8 @@ function fenestration(spec,entry,clearance) {
       for(let floor=0;floor<rows;floor++){
         const isDoor=e===entry&&Math.abs(u)<1.82;
         if(isDoor&&(floor===0||chapel||spec.landmark&&floor===1&&rh<4.94))continue;
-        if(e===entry&&chapel)continue;
+        if(e===entry&&(chapel||b.id==='141233382'))continue;
+        if(b.id==='27341267'&&e.i===18&&Math.abs(u)<3.555)continue;
         const arcade=shop&&floor===0;
         const width=Math.min(stride*(glass?.92:modern?.793:arcade?.786:chapel?.664:gothic?.541:house?.42:.432),chapel?3.221:modern||arcade?3.421:gothic?2.118:1.811);
         const wh=chapel?rh*.684:rh*(glass?.875:arcade?.688:modern?.593:gothic?.602:house?.487:.549);

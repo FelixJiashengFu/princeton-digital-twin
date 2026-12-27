@@ -21,8 +21,8 @@ function campusRenderer() {
         src[j+4]**2+src[j+5]**2+src[j+6]**2,
         src[j+8]**2+src[j+9]**2+src[j+10]**2
       ));
-      if((dx-camera.position.x)**2+(dy-camera.position.y)**2+(dz-camera.position.z)**2>(far+size)**2)continue;
-      sphere.center.set(dx,dy,dz);
+      sphere.center.set(dx,dy,dz).applyMatrix4(m.matrixWorld);
+      if(sphere.center.distanceToSquared(camera.position)>(far+size)**2)continue;
       // A halo keeps nearby off-camera shadow casters and moving agents stable.
       sphere.radius=size+(m.castShadow?14:3.2);
       if(volume.intersectsSphere(sphere))list[n++]=i;
@@ -63,6 +63,7 @@ function campusRenderer() {
     cleanups.push([m,r]);m.count=r.visible;
   }
   return function draw(renderer,scene,camera,{trees,lamps,people,traffic,exterior,windows,level,orbit,walking,time,sun,timing,year,season,roofs,groundBatches}){
+    exterior.farLayer.updateMatrixWorld(true);
     proj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     const scale=level+':'+walking+':'+timing;
     if(!last.equals(proj)||scale!==lastScale){

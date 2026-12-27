@@ -2,7 +2,7 @@
   <header class="room-head">
     <div class="room-title">
       <button type="button" id="roomLeave" class="return" aria-label="退出室内，返回校园" title="返回校园 (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回校园</span></button>
-      <div class="room-name"><div class="room-kicker">室内漫游 <i></i> 示意模型</div><h2><span id="roomBuilding"></span><b> / </b><span id="roomArea"></span></h2></div>
+      <div class="room-name"><div class="room-kicker">室内漫游 <i></i> <span id="roomBasis">示意模型</span></div><h2><span id="roomBuilding"></span><b> / </b><span id="roomArea"></span></h2></div>
     </div>
     <nav class="room-actions" aria-label="室内工具">
       <button id="roomSwap" title="切换室内场景" aria-label="切换室内场景"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>换馆</span></button>
@@ -13,14 +13,22 @@
     </nav>
   </header>
   <aside class="room-notes" id="roomNotes" hidden aria-label="空间说明">
-    <div><span class="eyebrow">INTERIOR STUDY</span><button id="roomDismiss" aria-label="关闭空间介绍">×</button></div>
-    <h3 id="roomEnglish"></h3><p id="roomStory"></p><a id="roomReference" target="_blank" rel="noopener" hidden></a>
+    <div><span class="eyebrow" id="roomEvidence"></span><button id="roomDismiss" aria-label="关闭空间介绍">×</button></div>
+    <h3 id="roomEnglish"></h3><p id="roomStory"></p>
+    <section id="studySources" aria-label="建模参考">
+      <button id="roomCompare" type="button">定位参考视角</button>
+      <a id="roomReference" target="_blank" rel="noopener noreferrer" hidden></a>
+      <div id="otherSources"></div>
+      <small>点击来源在新标签页打开原文和照片，需要联网。</small>
+    </section>
     <p class="room-boundary" id="roomScope"></p>
+    <div class="magnification"><label for="roomLens">视角倍率</label><input id="roomLens" type="range" min="0.8" max="3" value="1" step="0.05"><output for="roomLens" id="lensOutput">1×</output></div>
     <button id="roomExport" class="room-export">下载室内模型 · GLB ↓</button>
     <small>可在 Blender 中编辑，导出当前房间与相邻空间。灯光和材质效果以网页为准。</small>
-    <p class="room-help">WASD 或方向键移动，拖动画面环顾。按 J / L 转向，I / K 抬头或低头，数字 1–5 切换视角，F 切换楼廊。点地面可自动走近，点平面图可传送。Esc 返回。</p>
+    <p class="room-help">WASD 或方向键移动，拖动画面环顾。按 J / L 转向，I / K 抬头或低头，滚轮或双指缩放，0 恢复倍率。数字 1–5 切换视角，F 切换楼廊。点地面可自动走近，点平面图可传送。Esc 返回。</p>
   </aside>
   <div class="room-nav">
+    <button id="zoomReset" type="button" hidden title="恢复 1 倍视角（0）">恢复视角</button>
     <div id="roomStops" role="group" aria-label="室内观察点"></div>
     <p id="roomWalkHint"></p>
   </div>
