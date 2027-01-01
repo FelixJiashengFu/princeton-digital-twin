@@ -2,6 +2,8 @@
 
 **[打开校园](https://felixjiashengfu.github.io/princeton-digital-twin/) · [走进大学礼拜堂](https://felixjiashengfu.github.io/princeton-digital-twin/#i=27341319) · [去化学楼连桥](https://felixjiashengfu.github.io/princeton-digital-twin/#i=59268697&floor=1) · [图书馆高廊](https://felixjiashengfu.github.io/princeton-digital-twin/#i=27341305&floor=1)**
 
+<a href="https://github.com/FelixJiashengFu/princeton-digital-twin#start-of-content" title="打开仓库后，点击右上角的 Star"><img src=".github/star-zh.svg" width="182" height="36" alt="在 GitHub 点星 · princeton-digital-twin"></a>
+
 v2.1.0 为 35 处地标分别建模。每处均参考了室内照片，含历史影像和局部特写。走到拿骚楼议事厅的长桌前，可以看到高窗映在桌面上。登上弗里克化学实验室的高层连桥，可以从上方观察白色悬挂装置、咖啡区与玻璃楼梯。
 
 **[查阅 35 处地标的照片出处和模型视角](PHOTO-STUDIES.md)**　每条记录都说明了能从资料中确认的特征和需要推演的部分。打开地标后选择「实景资料」，即可定位参考视角、查看原文或下载 GLB。
